@@ -365,6 +365,22 @@ html, body {
   color: #065f46;
   box-shadow: 0 3px 0 #059669;
 }
+.pill-btn.fs-pill {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  border-color: #1d4ed8;
+  color: #fff;
+  box-shadow: 0 3px 0 #1e3a8a;
+}
+.pill-btn.fs-pill.active {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #047857;
+  color: #fff;
+  box-shadow: 0 3px 0 #064e3b;
+}
+.pill-btn:focus-visible, .btn-quick-add:focus-visible, .btn-opt-open:focus-visible, .pay-btn:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
 
 /* =========================================================
    스크린 전환
@@ -1303,7 +1319,7 @@ html, body {
 .ci-del-btn:hover { opacity: 1; transform: scale(1.2); }
 
 .cart-footer {
-  padding: 12px 14px 14px;
+  padding: 12px 14px max(60px, calc(env(safe-area-inset-bottom) + 54px));
   background: linear-gradient(180deg, #fffaf0, #fef3c7);
   border-top: 2.5px solid #f5d0a9;
   display: flex;
@@ -2645,6 +2661,10 @@ html, body {
 }
 
 /* 반응형 */
+@media (pointer: coarse), (max-width: 1080px) {
+  .pill-btn, .ci-qty-btn, .btn-quick-add, .btn-opt-open { min-height: 40px; }
+  .ci-qty-btn { min-width: 36px; }
+}
 @media (max-width: 960px) {
   .step-tracker { display: none; }
   .kiosk-workspace {

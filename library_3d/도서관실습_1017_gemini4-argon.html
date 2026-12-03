@@ -10,17 +10,17 @@
   <style>
     :root {
       --bg: #f5eee2;
-      --surface: rgba(255, 255, 255, 0.9);
+      --surface: rgba(255, 255, 255, 0.96);
       --surface-solid: #ffffff;
-      --surface-soft: rgba(244, 236, 224, 0.94);
-      --text: #2a2118;
-      --text-muted: #695a4c;
+      --surface-soft: #f7efe2;
+      --text: #1f1710;
+      --text-muted: #5b4d3f;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
       --green: #15803d;
       --accent: #d97706;
-      --border: rgba(196, 174, 146, 0.85);
-      --shadow: 0 8px 24px rgba(58, 40, 20, 0.14);
+      --border: rgba(182, 156, 124, 0.92);
+      --shadow: 0 10px 28px rgba(48, 32, 16, 0.16);
     }
 
     * {
@@ -47,14 +47,14 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      background: linear-gradient(180deg, #ede2d0 0%, #f5eee2 12%, #f5eee2 88%, #eae0ce 100%);
     }
 
     .stage-wrap {
       position: relative;
-      flex: 1;
+      flex: 1 1 auto;
       width: 100%;
-      height: 100%;
-      min-height: 0;
+      min-height: 180px;
       overflow: hidden;
     }
 
@@ -68,36 +68,59 @@
     }
     .canvas-container:active { cursor: grabbing; }
 
-    /* 상단 최소 HUD */
+    /* 상단 도킹 컨트롤 HUD (본 게임 3D 영역을 가리지 않음) */
     .hud-top {
-      position: absolute;
-      top: max(6px, env(safe-area-inset-top));
-      left: 0;
-      right: 0;
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+      background: linear-gradient(180deg, rgba(246, 238, 224, 0.98) 0%, rgba(245, 238, 226, 0.92) 100%);
+      border-bottom: 1.5px solid rgba(196, 174, 146, 0.72);
+      box-shadow: 0 6px 18px rgba(68, 46, 26, 0.08);
+      z-index: 22;
+      transition: padding 0.22s ease, gap 0.22s ease;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #fbf5eb 100%);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 4px 0 rgba(176, 148, 114, 0.35), 0 8px 20px rgba(68, 46, 26, 0.1);
+    }
+
+    .hud-subpanel {
+      width: 100%;
+      max-width: 1180px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 5px;
-      padding: 0 8px;
-      pointer-events: none;
-      z-index: 15;
+      overflow: hidden;
+      max-height: 150px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.24s ease;
     }
-    .hud-top > * { pointer-events: auto; }
-
-    .top-bar {
-      width: 100%;
-      max-width: 1080px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 6px 12px;
-      background: linear-gradient(135deg, rgba(255, 253, 249, 0.94), rgba(250, 242, 229, 0.92));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 2px solid rgba(206, 186, 158, 0.95);
-      border-radius: 16px;
-      box-shadow: 0 4px 0 rgba(176, 148, 114, 0.35), 0 12px 26px rgba(68, 46, 26, 0.14);
+    .hud-top.hud-collapsed .hud-subpanel {
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
+    .hud-top.hud-collapsed {
+      gap: 0;
+      padding-bottom: 6px;
     }
 
     .brand {
@@ -159,24 +182,50 @@
     }
 
     .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
       border: 2px solid var(--border);
       background: var(--surface-solid);
       color: var(--text);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
-      padding: 5px 9px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 3px 0 rgba(180, 155, 128, 0.5);
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(176, 148, 114, 0.55);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
     }
-    .pill-btn:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 rgba(180, 155, 128, 0.5); }
+    .pill-btn:hover { background: #fbf4e9; transform: translateY(-1px); }
+    .pill-btn:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 rgba(176, 148, 114, 0.55); }
+    .pill-btn:focus-visible, .task-picker-btn:focus-visible, .pmode-btn:focus-visible, .tool-btn:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
     .pill-btn.active {
       background: #dbeafe;
       border-color: var(--primary);
       color: var(--primary-hover);
       box-shadow: 0 3px 0 #1e40af;
+    }
+    .pill-btn.fs-pill {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: #1e40af;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #1e3a8a;
+    }
+    .pill-btn.fs-pill:hover {
+      background: linear-gradient(135deg, #38bdf8, #1d4ed8);
+    }
+    .pill-btn.fs-pill.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #065f46;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #064e3b;
     }
     .home-pill-link {
       text-decoration: none;
@@ -222,22 +271,27 @@
       box-shadow: 0 2px 0 #92400e;
     }
 
-    /* 작업 선택 드로어 */
+    /* 작업 선택 드로어 (필요 시에만 캔버스 상단에 애니메이션으로 표시) */
     .task-drawer {
-      width: 100%;
-      max-width: 760px;
-      max-height: 62vh;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 780px;
+      max-height: calc(100% - 20px);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.97);
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(14px);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
+      border: 2.5px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 18px 42px rgba(44, 30, 14, 0.24);
       z-index: 26;
+      animation: lbDrawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .task-drawer-title {
       font-size: 12px;
@@ -275,18 +329,19 @@
     /* 설정 팝오버 */
     .settings-popover {
       position: absolute;
-      top: calc(max(6px, env(safe-area-inset-top)) + 52px);
-      right: 10px;
+      top: 10px;
+      right: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 10px;
-      background: rgba(255, 255, 255, 0.97);
+      gap: 7px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(14px);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(44, 30, 14, 0.22);
       z-index: 26;
+      animation: lbPopoverIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* 과제 분석표 */
@@ -403,19 +458,20 @@
       letter-spacing: 0.3px;
     }
 
-    /* 하단 플로팅 도크 */
+    /* 하단 도킹 안내 + 동작 버튼 도크 (본 게임 3D 영역과 분리되어 가리지 않음) */
     .action-dock {
-      position: absolute;
-      bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
-      left: 0;
-      right: 0;
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding: 0 8px;
-      pointer-events: none;
-      z-index: 15;
+      padding: 7px max(210px, calc(env(safe-area-inset-right) + 204px)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      background: linear-gradient(180deg, rgba(245, 238, 226, 0.94) 0%, rgba(237, 226, 208, 0.98) 100%);
+      border-top: 1.5px solid rgba(196, 174, 146, 0.72);
+      box-shadow: 0 -6px 20px rgba(68, 46, 26, 0.08);
+      z-index: 20;
     }
 
     .guidance-banner {
@@ -423,19 +479,18 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px 10px 16px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 2px solid var(--primary);
-      border-radius: 18px;
-      box-shadow: 0 8px 24px rgba(44, 36, 30, 0.16);
-      font-size: clamp(15px, 2vw, 18.5px);
+      padding: 9px 12px 9px 15px;
+      background: #ffffff;
+      border: 2.5px solid var(--primary);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 rgba(29, 78, 216, 0.18), 0 8px 20px rgba(44, 36, 30, 0.12);
+      font-size: clamp(14.5px, 1.8vw, 17.5px);
       line-height: 1.4;
       font-weight: 800;
       color: var(--text);
-      max-width: min(840px, 96%);
+      max-width: min(880px, 100%);
       text-align: left;
+      animation: lbDockIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .guidance-banner.gentle-hint {
       border-color: var(--accent);
@@ -697,6 +752,18 @@
     .prac-item.ok { color: #166534; }
     .prac-item.warn { color: #b91c1c; font-weight: 700; }
 
+    @keyframes lbDrawerIn {
+      from { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes lbPopoverIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes lbDockIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @keyframes lbModalPop {
       from { opacity: 0; transform: scale(0.9) translateY(12px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -711,13 +778,35 @@
       75% { transform: translateX(5px); }
     }
 
-    @media (max-width: 780px) {
-      .top-bar { flex-wrap: wrap; padding: 6px 9px; }
+    @media (pointer: coarse), (max-width: 1120px) {
+      .pill-btn, .task-picker-btn, .pmode-btn { min-height: 38px; }
+      .tool-btn { min-height: 46px; padding: 7px 13px; }
+    }
+
+    @media (max-width: 1120px) {
+      .top-bar { padding: 5px 9px; gap: 5px; }
       .brand-icon { display: none; }
+      .task-picker-btn { font-size: 12.5px; padding: 5px 9px; }
       .pmode-btn { font-size: 11px; padding: 4px 7px; }
       .pill-btn { font-size: 11.5px; padding: 4px 8px; }
-      .guidance-banner { font-size: 15px; padding: 9px 11px 9px 13px; }
+    }
+
+    @media (max-width: 890px) {
+      .top-bar { flex-wrap: wrap; }
+      .action-dock { padding-right: max(12px, env(safe-area-inset-right)); padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); }
+    }
+
+    @media (max-width: 780px) {
+      .guidance-banner { font-size: 14.5px; padding: 8px 10px 8px 12px; }
       .tool-btn { min-height: 44px; padding: 7px 11px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
   <script type="importmap">
@@ -731,48 +820,44 @@
 </head>
 <body>
   <div id="app">
-    <main class="stage-wrap">
-      <div id="canvasContainer" class="canvas-container"></div>
+    <!-- 상단 도킹 컨트롤 HUD (3D 화면을 가리지 않고 위에 배치) -->
+    <div class="hud-top" id="hudTop">
+      <header class="top-bar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="28" height="28">
+              <rect x="7" y="8" width="26" height="34" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.4"/>
+              <rect x="13" y="8" width="20" height="34" rx="4" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2"/>
+              <rect x="15" y="25" width="16" height="12" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="15" y="25" width="16" height="3.5" fill="#f59e0b"/>
+              <circle cx="37" cy="14" r="6" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+              <path d="M34.5 14l1.8 1.8 3.2-3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <button id="taskPickerBtn" class="task-picker-btn" aria-expanded="false" aria-controls="taskDrawer">
+            <span id="currentTaskLabel">🏷️ 1. 라벨·청구기호 붙이기</span>
+            <span class="picker-caret">▾</span>
+          </button>
+          <span class="score-badge" id="scoreBadge">★ 0</span>
+        </div>
 
-      <!-- 상단 최소 HUD -->
-      <div class="hud-top">
-        <header class="top-bar">
-          <div class="brand">
-            <span class="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" width="28" height="28">
-                <rect x="7" y="8" width="26" height="34" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.4"/>
-                <rect x="13" y="8" width="20" height="34" rx="4" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2"/>
-                <rect x="15" y="25" width="16" height="12" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
-                <rect x="15" y="25" width="16" height="3.5" fill="#f59e0b"/>
-                <circle cx="37" cy="14" r="6" fill="#22c55e" stroke="#fff" stroke-width="2"/>
-                <path d="M34.5 14l1.8 1.8 3.2-3.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <button id="taskPickerBtn" class="task-picker-btn" aria-expanded="false" aria-controls="taskDrawer">
-              <span id="currentTaskLabel">🏷️ 1. 라벨·청구기호 붙이기</span>
-              <span class="picker-caret">▾</span>
-            </button>
-            <span class="score-badge" id="scoreBadge">★ 0</span>
+        <div class="controls-group">
+          <div class="pmode-switch" id="practiceModeSwitch" role="group" aria-label="실습 모드 선택">
+            <button type="button" class="pmode-btn active" data-pmode="auto" title="단계별로 안내하고 강조해요">🤖 자동실습</button>
+            <button type="button" class="pmode-btn" data-pmode="manual" title="다음 단계를 직접 골라요">🧭 수동실습</button>
+            <button type="button" class="pmode-btn" data-pmode="practicum" title="안내 없이 직접 해보고 결과 확인!">🧪 실습모드</button>
           </div>
+          <button id="focusStepBtn" class="pill-btn active" title="현재 작업 크게 보기">🔍 확대</button>
+          <button id="resetCamBtn" class="pill-btn" title="작업대 전체 보기">🎥 전체</button>
+          <button id="hudCollapseBtn" class="pill-btn" aria-expanded="true" title="순서표 접기/펼치기">📋 순서</button>
+          <button id="fullscreenBtn" class="pill-btn fs-pill" title="전체화면으로 크게 보기">⛶ 전체화면</button>
+          <button id="quickBreakBtn" class="pill-btn" title="잠깐 쉬기">🌿 쉼</button>
+          <button id="settingsToggleBtn" class="pill-btn" aria-expanded="false" aria-controls="settingsPopover" title="설정">⚙️</button>
+          <a class="pill-btn home-pill-link" href="../index.html" title="학습 게임 목록으로 이동">🏠</a>
+        </div>
+      </header>
 
-          <div class="controls-group">
-            <div class="pmode-switch" id="practiceModeSwitch" role="group" aria-label="실습 모드 선택">
-              <button type="button" class="pmode-btn active" data-pmode="auto" title="단계별로 안내하고 강조해요">🤖 자동실습</button>
-              <button type="button" class="pmode-btn" data-pmode="manual" title="다음 단계를 직접 골라요">🧭 수동실습</button>
-              <button type="button" class="pmode-btn" data-pmode="practicum" title="안내 없이 직접 해보고 결과 확인!">🧪 실습모드</button>
-            </div>
-            <button id="focusStepBtn" class="pill-btn active" title="현재 작업 크게 보기">🔍 확대</button>
-            <button id="resetCamBtn" class="pill-btn" title="작업대 전체 보기">🎥 전체</button>
-            <button id="fullscreenBtn" class="pill-btn" title="전체화면">⛶ 전체화면</button>
-            <button id="quickBreakBtn" class="pill-btn" title="잠깐 쉬기">🌿 쉼</button>
-            <button id="settingsToggleBtn" class="pill-btn" aria-expanded="false" aria-controls="settingsPopover" title="설정">⚙️</button>
-            <a class="pill-btn home-pill-link" href="../index.html" title="학습 게임 목록으로 이동">🏠</a>
-          </div>
-        </header>
-
-        <!-- 도서관 직무 작업 선택 드로어 -->
-        <nav id="taskDrawer" class="task-drawer hidden" aria-label="도서관 실습 작업 선택"></nav>
-
+      <div class="hud-subpanel" id="hudSubpanel">
         <!-- 시각적 과제 분석표 -->
         <section class="schedule-strip" id="scheduleStrip" aria-label="실습 순서"></section>
 
@@ -786,6 +871,13 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <main class="stage-wrap">
+      <div id="canvasContainer" class="canvas-container"></div>
+
+      <!-- 도서관 직무 작업 선택 드로어 -->
+      <nav id="taskDrawer" class="task-drawer hidden" aria-label="도서관 실습 작업 선택"></nav>
 
       <!-- 3D 호버 툴팁 -->
       <div id="hoverLabel" class="hover-label hidden"></div>
@@ -799,22 +891,6 @@
         <button id="easyLibBtn" class="pill-btn">📖 쉬운 말: 꺼짐</button>
         <button id="diffBtn" class="pill-btn">📊 난이도: 표준(소수+저자)</button>
       </div>
-
-      <!-- 하단 플로팅 안내 + 동작 버튼 도크 -->
-      <footer class="action-dock">
-        <div class="guidance-banner" id="guidanceBanner" role="status" aria-live="polite">
-          <span class="guidance-emoji" id="guidanceEmoji">📖</span>
-          <span class="guidance-text" id="guidanceText">3D 도서관 실습실을 불러오고 있어요...</span>
-          <div class="guidance-actions">
-            <button type="button" id="speakStepBtn" class="guidance-ctrl-btn speak" title="지시문 읽어주기" aria-label="지시문 읽어주기">🔊</button>
-            <button type="button" id="closeGuidanceBtn" class="guidance-ctrl-btn close" title="지시문 닫기" aria-label="지시문 닫기">✕</button>
-          </div>
-        </div>
-        <button type="button" id="reopenGuidanceBtn" class="guidance-reopen-btn hidden">💬 지시문 보기</button>
-        <div id="manualChoiceBar" class="manual-choice-bar hidden" aria-live="polite"></div>
-        <div id="practicumStatusBar" class="practicum-status-bar hidden" aria-live="polite"></div>
-        <div class="action-bar" id="actionBar" aria-label="실습 동작 버튼"></div>
-      </footer>
 
       <!-- 잠깐 쉬기 모달 -->
       <div id="breakModal" class="complete-modal hidden" role="dialog" aria-modal="true" aria-label="잠깐 쉬기">
@@ -840,6 +916,22 @@
         </div>
       </div>
     </main>
+
+    <!-- 하단 도킹 안내 + 동작 버튼 도크 (3D 화면 아래에 분리 배치) -->
+    <footer class="action-dock">
+      <div class="guidance-banner" id="guidanceBanner" role="status" aria-live="polite">
+        <span class="guidance-emoji" id="guidanceEmoji">📖</span>
+        <span class="guidance-text" id="guidanceText">3D 도서관 실습실을 불러오고 있어요...</span>
+        <div class="guidance-actions">
+          <button type="button" id="speakStepBtn" class="guidance-ctrl-btn speak" title="지시문 읽어주기" aria-label="지시문 읽어주기">🔊</button>
+          <button type="button" id="closeGuidanceBtn" class="guidance-ctrl-btn close" title="지시문 닫기" aria-label="지시문 닫기">✕</button>
+        </div>
+      </div>
+      <button type="button" id="reopenGuidanceBtn" class="guidance-reopen-btn hidden">💬 지시문 보기</button>
+      <div id="manualChoiceBar" class="manual-choice-bar hidden" aria-live="polite"></div>
+      <div id="practicumStatusBar" class="practicum-status-bar hidden" aria-live="polite"></div>
+      <div class="action-bar" id="actionBar" aria-label="실습 동작 버튼"></div>
+    </footer>
   </div>
 
   <script src="../assets/d1_client.js"></script>
@@ -1177,7 +1269,14 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4ece0);
 
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 40);
+    function getResponsiveFov() {
+      const a = container.clientWidth / Math.max(container.clientHeight, 1);
+      if (a < 0.85) return 50;
+      if (a < 1.25) return 46;
+      return 43;
+    }
+
+    const camera = new THREE.PerspectiveCamera(getResponsiveFov(), container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 40);
     camera.position.set(0, 1.85, 2.35);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -3291,13 +3390,30 @@
       resetTaskSession();
     });
 
-    window.addEventListener('resize', () => {
-      const w = container.clientWidth;
+    const hudTop = document.getElementById('hudTop');
+    const hudCollapseBtn = document.getElementById('hudCollapseBtn');
+    if (hudCollapseBtn && hudTop) {
+      hudCollapseBtn.addEventListener('click', () => {
+        const collapsed = hudTop.classList.toggle('hud-collapsed');
+        hudCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+        hudCollapseBtn.textContent = collapsed ? '📋 순서 보기' : '📋 순서';
+        hudCollapseBtn.classList.toggle('active', !collapsed);
+      });
+      hudCollapseBtn.classList.add('active');
+    }
+
+    function syncStageViewport() {
+      const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
+      camera.fov = getResponsiveFov();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    });
+    }
+    window.addEventListener('resize', syncStageViewport);
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(syncStageViewport).observe(container);
+    }
 
     // =========================================================================
     // 10. 렌더 루프 & 시작

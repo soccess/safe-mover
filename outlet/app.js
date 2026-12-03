@@ -2631,7 +2631,18 @@ document.getElementById('resetCamBtn').addEventListener('click', () => {
 
 document.getElementById('nextProductBtn').addEventListener('click', resetAssembly);
 
-window.addEventListener('resize', () => {
+const hudTopEl = document.getElementById('hudTop');
+const hudCollapseBtn = document.getElementById('hudCollapseBtn');
+if (hudCollapseBtn && hudTopEl) {
+  hudCollapseBtn.addEventListener('click', () => {
+    const collapsed = hudTopEl.classList.toggle('hud-collapsed');
+    hudCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    hudCollapseBtn.textContent = collapsed ? '📋 순서 보기' : '📋 순서';
+    hudCollapseBtn.classList.toggle('active', !collapsed);
+  });
+}
+
+function syncOutletStageViewport() {
   camera.fov = getResponsiveFov();
   camera.aspect = container.clientWidth / Math.max(container.clientHeight, 1);
   camera.updateProjectionMatrix();
@@ -2642,7 +2653,11 @@ window.addEventListener('resize', () => {
     const step = getCurrentStep();
     if (step) focusStepCamera(step.target, 250);
   }
-});
+}
+window.addEventListener('resize', syncOutletStageViewport);
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(syncOutletStageViewport).observe(container);
+}
 
 // 렌더 루프
 const clock = new THREE.Clock();

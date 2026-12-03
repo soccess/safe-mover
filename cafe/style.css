@@ -60,39 +60,58 @@ html, body {
   cursor: grabbing;
 }
 
-/* 상단 최소 플로팅 HUD */
+/* 상단 도킹 컨트롤 HUD (3D 화면 가림 없음) */
 .hud-top {
-  position: absolute;
-  top: max(6px, env(safe-area-inset-top));
-  left: 0;
-  right: 0;
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 0 8px;
-  pointer-events: none;
-  z-index: 15;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(246, 239, 229, 0.98) 0%, rgba(244, 237, 227, 0.94) 100%);
+  border-bottom: 1.5px solid rgba(214, 198, 178, 0.72);
+  box-shadow: 0 6px 18px rgba(68, 46, 26, 0.08);
+  z-index: 22;
+  transition: gap 0.22s ease;
 }
 
-.hud-top > * {
-  pointer-events: auto;
+.hud-subpanel {
+  width: 100%;
+  max-width: 1180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  max-height: 160px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.24s ease;
+}
+.hud-top.hud-collapsed .hud-subpanel {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+.hud-top.hud-collapsed {
+  gap: 0;
 }
 
 .top-bar {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1180px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   padding: 6px 12px;
-  background: linear-gradient(135deg, rgba(255, 253, 249, 0.92), rgba(250, 243, 232, 0.9));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(214, 198, 178, 0.9);
-  border-radius: 16px;
-  box-shadow: 0 10px 26px rgba(68, 46, 26, 0.14);
+  background: linear-gradient(135deg, rgba(255, 253, 249, 0.98), rgba(250, 243, 232, 0.95));
+  border: 2px solid rgba(214, 198, 178, 0.95);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(168, 139, 115, 0.32), 0 10px 24px rgba(68, 46, 26, 0.12);
 }
 
 .brand {
@@ -158,19 +177,37 @@ html, body {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .pill-btn {
-  border: 1.5px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  border: 2px solid var(--border);
   background: var(--surface-solid);
   color: var(--text);
   font-size: 12px;
-  font-weight: 700;
-  padding: 5px 9px;
+  font-weight: 800;
+  padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.pill-btn:hover {
+  background: #faf4ec;
+  transform: translateY(-1px);
+}
+
+.pill-btn:focus-visible, .recipe-picker-btn:focus-visible, .pmode-btn:focus-visible, .tool-btn:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .pill-btn:active {
@@ -183,6 +220,19 @@ html, body {
   color: var(--primary);
 }
 
+.pill-btn.fs-pill {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  border-color: #1e40af;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #1e3a8a;
+}
+.pill-btn.fs-pill.active {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #065f46;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #064e3b;
+}
+
 .home-pill-link {
   text-decoration: none;
   display: inline-flex;
@@ -192,20 +242,25 @@ html, body {
 
 /* 음료 선택 드로어 */
 .recipe-drawer {
-  width: 100%;
-  max-width: 760px;
-  max-height: 62vh;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 20px);
+  max-width: 780px;
+  max-height: calc(100% - 20px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.96);
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(14px);
-  border: 1.5px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 18px 42px rgba(44, 36, 30, 0.22);
   z-index: 26;
+  animation: cfDrawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* 키오스크 주문서 버튼 & 드로어 */
@@ -233,21 +288,26 @@ html, body {
 }
 
 .kiosk-order-drawer {
-  width: 100%;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 20px);
   max-width: 780px;
-  max-height: 66vh;
+  max-height: calc(100% - 20px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
-  background: rgba(255, 253, 248, 0.97);
+  padding: 14px;
+  background: rgba(255, 253, 248, 0.98);
   backdrop-filter: blur(14px);
   border: 2px solid #f59e0b;
   border-radius: 18px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 18px 42px rgba(44, 36, 30, 0.22);
   z-index: 27;
   pointer-events: auto;
+  animation: cfDrawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .kod-header {
   display: flex;
@@ -488,18 +548,19 @@ html, body {
 /* 설정 팝오버 */
 .settings-popover {
   position: absolute;
-  top: calc(max(6px, env(safe-area-inset-top)) + 48px);
-  right: 10px;
+  top: 10px;
+  right: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  background: rgba(255, 255, 255, 0.96);
+  gap: 7px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(14px);
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(44, 36, 30, 0.22);
   z-index: 26;
+  animation: cfModalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* 슬림 시각적 과제 분석표 */
@@ -580,19 +641,20 @@ html, body {
   font-size: 11px;
 }
 
-/* 하단 플로팅 안내 + 동작 버튼 도크 */
+/* 하단 도킹 안내 + 동작 버튼 도크 (3D 화면 아래 배치) */
 .action-dock {
-  position: absolute;
-  bottom: max(66px, calc(env(safe-area-inset-bottom) + 60px));
-  left: 0;
-  right: 0;
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 0 8px;
-  pointer-events: none;
-  z-index: 15;
+  padding: 7px max(210px, calc(env(safe-area-inset-right) + 204px)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(244, 237, 227, 0.94) 0%, rgba(235, 224, 208, 0.98) 100%);
+  border-top: 1.5px solid rgba(214, 198, 178, 0.72);
+  box-shadow: 0 -6px 20px rgba(68, 46, 26, 0.08);
+  z-index: 20;
 }
 
 .guidance-banner {
@@ -600,19 +662,18 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 14px 11px 18px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 2px solid var(--primary);
-  border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(44, 36, 30, 0.16);
-  font-size: clamp(16px, 2.1vw, 20px);
-  line-height: 1.42;
+  padding: 9px 12px 9px 16px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 2.5px solid var(--primary);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(72, 117, 85, 0.16), 0 8px 20px rgba(44, 36, 30, 0.12);
+  font-size: clamp(14.5px, 1.8vw, 18px);
+  line-height: 1.4;
   font-weight: 800;
   color: var(--text);
-  max-width: min(820px, 96%);
+  max-width: min(860px, 100%);
   text-align: left;
+  animation: cfDockIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .guidance-banner.gentle-hint {
@@ -1155,6 +1216,30 @@ html, body {
   75% { transform: translateX(5px); }
 }
 
+@keyframes cfDrawerIn {
+  from { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes cfDockIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (pointer: coarse), (max-width: 1120px) {
+  .pill-btn, .recipe-picker-btn, .pmode-btn { min-height: 38px; }
+  .tool-btn { min-height: 46px; padding: 7px 13px; }
+}
+@media (max-width: 1120px) {
+  .top-bar { flex-wrap: wrap; padding: 5px 9px; }
+  .brand-icon { display: none; }
+  .pmode-btn { font-size: 11px; padding: 4px 7px; }
+  .pill-btn { font-size: 11.5px; padding: 4px 8px; }
+}
+@media (max-width: 890px) {
+  .action-dock {
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
+  }
+}
 @media (max-width: 720px) {
   .top-bar { flex-wrap: wrap; }
   .pmode-btn { font-size: 10.5px; padding: 3px 7px; }

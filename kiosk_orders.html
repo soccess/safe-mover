@@ -313,6 +313,7 @@
         <span id="orderTotalCount" class="count-pill">총 0건</span>
       </div>
       <div class="actions-row">
+        <button type="button" id="btnOrdersFullscreen" class="btn indigo" title="전체화면 전환">⛶ 전체화면</button>
         <button type="button" id="btnRefresh" class="btn primary">🔄 새로고침</button>
         <button type="button" id="btnResetOrders" class="btn danger">🗑️ 주문 전체 초기화</button>
         <a class="btn" href="./kiosk/index.html">🖥️ 키오스크</a>
@@ -703,6 +704,12 @@
         if (e.key === "safe_mover.kiosk.custom_menu.v1") renderMenus();
       });
       window.addEventListener("focus", fetchOrdersFromAllSources);
+      if (window.D1Bridge && window.D1Bridge.bindFullscreenButton) {
+        window.D1Bridge.bindFullscreenButton($("btnOrdersFullscreen"), {
+          enterText: "⛶ 전체화면",
+          exitText: "⛶ 창모드"
+        });
+      }
       if (window.D1Bridge && window.D1Bridge.onKioskMenuChange) {
         window.D1Bridge.onKioskMenuChange(renderMenus);
       }

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>학습 게임 모음</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,17 @@
   </svg>
 
   <div class="wrap">
+    <div class="portal-top-strip" aria-label="빠른 화면 및 접근성 제어">
+      <div class="portal-top-left">
+        <span class="portal-status-pill" id="portalTopStudentChip">🎨 기본반 · 토끼</span>
+      </div>
+      <div class="portal-top-actions">
+        <button type="button" class="portal-quick-btn fs-primary" id="btnPortalTopFullscreen" title="전체화면으로 크게 보기">⛶ 전체화면</button>
+        <button type="button" class="portal-quick-btn" id="btnPortalTopAac" title="도움 말판 열기">💬 도움 말판</button>
+        <button type="button" class="portal-quick-btn" id="btnPortalTopSped" title="맞춤 학습 지원 설정">🛡️ 맞춤 지원</button>
+      </div>
+    </div>
+
     <header class="portal-hero">
       <svg class="portal-emblem svg-bob" viewBox="0 0 96 96" role="img" aria-label="학습 게임 모음 아이콘">
         <defs>
@@ -410,7 +421,10 @@
       function syncProfileBtn() {
         if (!window.D1Bridge) return;
         const ch = window.D1Bridge.getCharacter();
-        btnStudentLogin.innerHTML = `${window.D1Bridge.charSvg(ch.id, 18)} <span>${esc(window.D1Bridge.getClassName())} · ${esc(ch.name)}</span>`;
+        const labelHtml = `${window.D1Bridge.charSvg(ch.id, 18)} <span>${esc(window.D1Bridge.getClassName())} · ${esc(ch.name)}</span>`;
+        btnStudentLogin.innerHTML = labelHtml;
+        const topChip = document.getElementById("portalTopStudentChip");
+        if (topChip) topChip.innerHTML = labelHtml;
       }
 
       if (window.D1Bridge) {
@@ -421,7 +435,14 @@
             enterText: "⛶ 전체화면",
             exitText: "⛶ 창모드"
           });
+          window.D1Bridge.bindFullscreenButton(document.getElementById("btnPortalTopFullscreen"), {
+            enterText: "⛶ 전체화면 크게 보기",
+            exitText: "⛶ 창모드로 돌아가기"
+          });
         }
+        document.getElementById("btnPortalTopAac").addEventListener("click", () => window.D1Bridge.openAacModal());
+        document.getElementById("btnPortalTopSped").addEventListener("click", () => window.D1Bridge.openSpedSettingsModal());
+        document.getElementById("portalTopStudentChip").addEventListener("click", () => window.D1Bridge.openStudentLoginModal());
         document.getElementById("btnSpedPrefs").addEventListener("click", () => window.D1Bridge.openSpedSettingsModal());
         document.getElementById("btnGlobalAac").addEventListener("click", () => window.D1Bridge.openAacModal());
         btnStudentLogin.addEventListener("click", () => window.D1Bridge.openStudentLoginModal());

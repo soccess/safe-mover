@@ -78,6 +78,22 @@ html, body {
   color: #a7f3d0;
 }
 
+.hud-btn.fs-pill {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+.hud-btn.fs-pill.on {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #6ee7b7;
+  color: #ffffff;
+}
+
+.hud-btn:focus-visible, .step-arrow:focus-visible, .stage-pill:focus-visible, .pad-btn:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
 .stage-stepper {
   display: flex;
   align-items: center;
@@ -278,7 +294,7 @@ html, body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 14px;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
   padding: 0 18px;
   display: flex;
   justify-content: space-between;
@@ -713,6 +729,10 @@ html, body {
 .res-btn:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+@media (pointer: coarse), (max-width: 1080px) {
+  .hud-btn { min-height: 42px; padding: 6px 12px; }
+  .pad-btn { min-width: 76px; height: 70px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

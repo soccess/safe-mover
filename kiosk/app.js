@@ -2829,7 +2829,7 @@
         });
       }
       if (window.D1Bridge.bindFullscreenButton) {
-        window.D1Bridge.bindFullscreenButton($("fullscreenBtn"), { enterText: "⛶", exitText: "⛶ 창" });
+        window.D1Bridge.bindFullscreenButton($("fullscreenBtn"), { enterText: "⛶ 전체화면", exitText: "⛶ 창모드" });
       }
       if (window.D1Bridge.getSpedPrefs) {
         applySpedPrefs(window.D1Bridge.getSpedPrefs());
