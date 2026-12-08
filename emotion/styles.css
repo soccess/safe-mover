@@ -249,8 +249,9 @@
 @media(max-width:600px){.ta-pots,.ta-radar-grid{grid-template-columns:repeat(2,1fr)}.ta-ground-list{grid-template-columns:1fr}}
 
 /* 특수교육 맞춤 지원 (음성, 쉬운 말, 바로 숨 고르기, 사후 점검) */
-.top-actions{flex-wrap:wrap}
-.em-tool-btn{border:1px solid #d9d1ea;background:#fff;color:#4b4460;border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:38px;transition:.15s}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.top-actions::-webkit-scrollbar{display:none}
+.em-tool-btn{border:1px solid #d9d1ea;background:#fff;color:#4b4460;border-radius:99px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap;flex-shrink:0;transition:.15s}
 .em-tool-btn:hover{background:#f3f0fc}
 .em-tool-btn.on{background:#6d5db5;color:#fff;border-color:#5b4ba3}
 .em-tool-btn.breathe{background:#e7f7ef;color:#216e48;border-color:#9cd8b8}
@@ -336,5 +337,12 @@ body{background:radial-gradient(circle at 12% 10%,#fff4d6 0%,transparent 42%),ra
 .ta-btn:active,.action.primary:active{transform:translateY(2px);box-shadow:0 1px 0 #5342a6}
 .ta-btn.gold{box-shadow:0 4px 0 #d99b1e}
 .detail{border:2.5px solid #e6dcf5;box-shadow:0 8px 0 #ddd2f0,0 20px 44px rgba(93,77,169,.14)}
-@media (pointer:coarse),(max-width:1080px){.em-tool-btn,.home-link,.ta-chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
+@media (min-width:768px) and (max-width:1366px) and (max-height:860px){
+  .page{padding:12px 20px 64px}
+  .topbar{margin-bottom:10px;gap:10px}
+  .hero{padding:18px 26px;min-height:142px}
+  .em-now-next{margin:0 auto 10px;padding:7px 12px;font-size:13px}
+  .progress{margin:14px 0}
+}
+@media (pointer:coarse),(max-width:1080px){.em-tool-btn,.home-link{min-height:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.ta-chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

@@ -990,11 +990,11 @@
     const st = document.createElement("style");
     st.id = "d1SharedModalStyles";
     st.textContent = `
-      .d1-float-bar{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:9990;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f8fafc;padding:6px;border-radius:999px;border:2px solid rgba(148,163,184,.48);box-shadow:0 12px 30px rgba(2,6,23,.38),inset 0 1px 0 rgba(255,255,255,.16);font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:13px;transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .2s ease;touch-action:manipulation}
-      .d1-float-bar:hover{border-color:rgba(125,211,252,.72);box-shadow:0 14px 34px rgba(2,6,23,.46)}
-      .d1-float-tray{display:flex;align-items:center;gap:6px;overflow:hidden;max-width:520px;opacity:1;transform:translateX(0);transition:max-width .32s cubic-bezier(.22,1,.36,1),opacity .22s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+      .d1-float-bar{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:9990;display:flex;align-items:center;gap:4px;background:rgba(15,23,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f8fafc;padding:4px;border-radius:999px;border:1.5px solid rgba(148,163,184,.48);box-shadow:0 8px 22px rgba(2,6,23,.34),inset 0 1px 0 rgba(255,255,255,.16);font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:12px;transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .2s ease;touch-action:manipulation}
+      .d1-float-bar:hover{border-color:rgba(125,211,252,.72);box-shadow:0 12px 28px rgba(2,6,23,.44)}
+      .d1-float-tray{display:flex;align-items:center;gap:4px;overflow:hidden;max-width:540px;opacity:1;transform:translateX(0);transition:max-width .32s cubic-bezier(.22,1,.36,1),opacity .22s ease,transform .28s cubic-bezier(.22,1,.36,1)}
       .d1-float-bar.collapsed .d1-float-tray{max-width:0;opacity:0;transform:translateX(10px);pointer-events:none;margin:0}
-      .d1-float-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#fff;padding:5px 11px;border-radius:999px;cursor:pointer;font:inherit;font-weight:800;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .14s cubic-bezier(.22,1,.36,1),box-shadow .16s ease;touch-action:manipulation}
+      .d1-float-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#fff;padding:4px 9px;border-radius:999px;cursor:pointer;font:inherit;font-weight:800;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .14s cubic-bezier(.22,1,.36,1),box-shadow .16s ease;touch-action:manipulation}
       .d1-float-btn:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
       .d1-float-btn:active{transform:scale(.95)}
       .d1-float-btn:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -1048,13 +1048,13 @@
       .d1-sped-item small{display:block;font-size:12.5px;color:#475569;margin-top:2px}
       .d1-sped-item input[type="checkbox"]{width:24px;height:24px;accent-color:#2563eb;flex-shrink:0;cursor:pointer}
       @media (pointer:coarse),(max-width:1024px){
-        .d1-float-btn{min-height:42px;padding:7px 12px}
+        .d1-float-btn{min-height:36px;padding:4px 10px}
       }
       @media (max-width:640px){
-        .d1-float-bar{right:8px;bottom:8px;padding:5px;gap:4px;font-size:12px;max-width:calc(100vw - 16px)}
-        .d1-float-tray{max-width:calc(100vw - 140px);overflow-x:auto;scrollbar-width:none}
+        .d1-float-bar{right:6px;bottom:6px;padding:4px;gap:4px;font-size:11.5px;max-width:calc(100vw - 12px)}
+        .d1-float-tray{max-width:calc(100vw - 115px);overflow-x:auto;scrollbar-width:none}
         .d1-float-tray::-webkit-scrollbar{display:none}
-        .d1-float-btn{min-height:38px;padding:5px 9px}
+        .d1-float-btn{min-height:34px;padding:4px 8px}
       }
       @media (prefers-reduced-motion:reduce){
         .d1-float-bar,.d1-float-tray,.d1-float-btn,.d1-modal-backdrop,.d1-modal-card{transition-duration:.01ms!important}
@@ -2182,14 +2182,20 @@
     bar.className = "d1-float-bar collapsed";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "공용 학습 지원 및 전체화면 도구");
+    const hasPageFsBtn = Boolean(
+      document.getElementById("fullscreenBtn") ||
+      document.getElementById("btnFullscreen") ||
+      document.getElementById("btnPortalTopFullscreen")
+    );
     bar.innerHTML = `
       <div class="d1-float-tray" id="d1FloatTray">
         <button type="button" class="d1-float-btn aac" id="d1FloatingAacBtn" title="도움 말판 (AAC)">💬 말판</button>
         <button type="button" class="d1-float-btn sped" id="d1FloatingSpedBtn" title="맞춤 학습 지원 설정">🛡️ 지원</button>
         <button type="button" class="d1-float-btn" id="d1FloatingStudentBtn" title="캐릭터 선택 로그인"></button>
         <button type="button" class="d1-float-btn teacher" id="d1FloatingTeacherBtn" title="교사 모드 (D1 DB 관리)">👩‍🏫 교사</button>
+        ${hasPageFsBtn ? `<button type="button" class="d1-float-btn fs" id="d1FloatingFsBtn" title="전체화면 전환">⛶ 전체</button>` : ""}
       </div>
-      <button type="button" class="d1-float-btn fs" id="d1FloatingFsBtn" title="전체화면 전환">⛶ 전체</button>
+      ${!hasPageFsBtn ? `<button type="button" class="d1-float-btn fs" id="d1FloatingFsBtn" title="전체화면 전환">⛶ 전체</button>` : ""}
       <button type="button" class="d1-float-btn toggle" id="d1FloatingToggleBtn" title="도움 말판·지원·로그인 도구 열기/접기" aria-expanded="false"></button>
     `;
     document.body.appendChild(bar);
