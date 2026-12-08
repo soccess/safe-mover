@@ -846,6 +846,80 @@
       box-shadow: 0 2px 0 #134e4a;
     }
 
+    /* 카드 수 선택 바 & 대량 카드 컴팩트 모드 */
+    .kdc-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .kdc-count-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid var(--border);
+    }
+    .kdc-count-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--text-muted);
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .kdc-count-btn {
+      min-height: 28px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .kdc-count-btn:hover { background: #efe4d2; }
+    .kdc-count-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 1px 0 #1e3a8a;
+    }
+    .kdc-main-board.is-dense .kdc-shelf-row {
+      min-height: clamp(78px, 11vh, 102px);
+      gap: 5px;
+      padding: 4px;
+    }
+    .kdc-main-board.is-dense .kdc-slot {
+      min-width: clamp(74px, 8.6vw, 104px);
+      min-height: clamp(76px, 11vh, 98px);
+      padding: 3px;
+    }
+    .kdc-main-board.is-dense .prep-tile-card {
+      min-width: clamp(66px, 7.6vw, 88px);
+      min-height: clamp(72px, 9.5vh, 90px);
+      padding: 5px 4px;
+    }
+    .kdc-main-board.is-dense .prep-glyph { font-size: clamp(22px, 2.7vw, 28px); }
+    .kdc-main-board.is-dense .prep-num-card {
+      min-width: clamp(80px, 9vw, 108px);
+      min-height: clamp(68px, 9vh, 86px);
+      padding: 5px 7px;
+    }
+    .kdc-main-board.is-dense .prep-num-main { font-size: clamp(17px, 2vw, 22px); }
+    .kdc-main-board.is-dense .callchip-card {
+      min-width: clamp(86px, 9.8vw, 114px);
+      min-height: clamp(74px, 10vh, 92px);
+    }
+    .kdc-main-board.is-dense .kdc-book-card {
+      min-width: clamp(76px, 8.8vw, 106px);
+      min-height: clamp(80px, 11vh, 102px);
+    }
+
     /* 자모 · 초중종성 · 소수점 카드 */
     .prep-tile-card {
       position: relative;
@@ -2004,7 +2078,7 @@
         shortName: '기초 1 · ㄱ~ㅎ 자모',
         name: '기초 1: 한글 자음·모음 순서 (ㄱ → ㅎ)',
         emoji: '🔤',
-        desc: '청구기호 저자기호 정렬의 첫걸음! 기본 자음(ㄱ~ㅎ), 쌍자음(ㄲ·ㄸ·ㅃ·ㅆ·ㅉ), 모음(ㅏ~ㅣ) 순서를 익혀요.',
+        desc: '매번 자동 생성! 기본 자음(ㄱ~ㅎ), 쌍자음(ㄲ·ㄸ·ㅃ·ㅆ·ㅉ), 모음(ㅏ~ㅣ), 14자음 전체를 정렬해요.',
         steps: [
           { target: 'sort_jamo', emoji: '🔤', label: '자모 순서대로 놓기', easyLabel: 'ㄱ→ㅎ 순서 놓기', prompt: '가나다 순서(ㄱ → ㅎ, ㅏ → ㅣ)대로 카드를 왼쪽 1번부터 차례대로 놓아 보세요!' }
         ]
@@ -2015,7 +2089,7 @@
         shortName: '기초 2 · 초·중·종성',
         name: '기초 2: 초성·중성·종성 글자 정렬',
         emoji: '🧩',
-        desc: '초성(첫 자음) → 중성(모음) → 종성(받침) 순서대로 한글 글자를 정확히 줄 세워요.',
+        desc: '자동 생성 글자 카드로 초성(첫 자음) → 중성(모음) → 종성(받침) 순서 정렬을 최대 10장까지 훈련해요.',
         steps: [
           { target: 'sort_syllable', emoji: '🧩', label: '초·중·종성 정렬', easyLabel: '글자 순서 놓기', prompt: '초성 → 중성(모음) → 종성(받침) 순서로 비교해 작은 순서부터 왼쪽에 놓아요!' }
         ]
@@ -2026,7 +2100,7 @@
         shortName: '기초 3 · 소수점 숫자',
         name: '기초 3: 소수점 포함 숫자 정렬',
         emoji: '🔢',
-        desc: '813.19 vs 813.2처럼 헷갈리는 소수점 숫자의 크기를 자릿수별로 비교해 정렬해요.',
+        desc: '매번 새로 생성되는 소수점 숫자(6·8·10개)의 자릿수 크기를 정밀하게 비교해 줄 세워요.',
         steps: [
           { target: 'sort_decimal', emoji: '🔢', label: '소수점 숫자 정렬', easyLabel: '소수점 줄 세우기', prompt: '소수점 앞 정수부터 비교하고, 같으면 소수 첫째→둘째 자리 순으로 왼쪽부터 놓아요!' }
         ]
@@ -2037,7 +2111,7 @@
         shortName: '기초 4 · 다수 청구기호',
         name: '기초 4: 여러 개의 청구기호 나열하기',
         emoji: '🗂️',
-        desc: '6~8개의 청구기호 라벨을 한눈에 비교해 분류·저자·저작·권차·복본 순으로 나열해요.',
+        desc: '자동 생성되는 6~12개의 청구기호 라벨을 1·2·3단 서가에 분류·도서·권차·복본 순으로 나열해요.',
         steps: [
           { target: 'sort_calllist', emoji: '🗂️', label: '청구기호 라벨 나열', easyLabel: '청구기호 줄 세우기', prompt: '여러 개의 청구기호 라벨을 위→아래, 왼쪽→오른쪽 순서대로 정확하게 나열해 보세요!' }
         ]
@@ -3969,7 +4043,8 @@
     const PREP_JAMO_COURSES = [
       { id: 'basic', label: '1코스 · 기본 자음 (ㄱ→ㅎ)' },
       { id: 'double', label: '2코스 · 쌍자음 포함 (ㄱ·ㄲ·ㄴ...)' },
-      { id: 'vowel', label: '3코스 · 모음 순서 (ㅏ→ㅣ)' }
+      { id: 'vowel', label: '3코스 · 모음 순서 (ㅏ→ㅣ)' },
+      { id: 'all14', label: '4코스 · 자음 14개 전체 (ㄱ→ㅎ)' }
     ];
 
     const PREP_SYLLABLE_COURSES = [
@@ -3979,105 +4054,342 @@
       { id: 'mix', label: '4코스 · 초·중·종성 종합' }
     ];
 
-    const PREP_SYLLABLE_POOLS = {
-      cho: [
-        ['가', '나', '다', '라', '마', '사'],
-        ['강', '나', '박', '서', '윤', '한'],
-        ['김', '문', '송', '안', '조', '최']
-      ],
-      jung: [
-        ['가', '거', '고', '구', '그', '기'],
-        ['강', '경', '공', '궁', '극', '김'],
-        ['바', '백', '버', '보', '부', '비']
-      ],
-      jong: [
-        ['가', '각', '간', '갈', '감', '강'],
-        ['고', '곡', '곤', '골', '곰', '공'],
-        ['사', '삭', '산', '살', '삼', '상']
-      ],
-      mix: [
-        ['감', '강', '거', '김', '까', '나'],
-        ['박', '백', '서', '성', '송', '신'],
-        ['다', '달', '더', '도', '동', '라']
-      ]
-    };
-
     const PREP_DECIMAL_COURSES = [
       { id: 'basic', label: '1코스 · 정수·소수 첫째 자리' },
       { id: 'trap', label: '2코스 · 자릿수 함정 (.19 vs .2)' },
       { id: 'three', label: '3코스 · 0으로 시작 & 셋째 자리' }
     ];
 
-    const PREP_DECIMAL_POOLS = {
-      basic: [
-        ['810', '810.3', '810.7', '811', '811.4', '812'],
-        ['320', '320.2', '320.8', '321', '321.5', '330']
-      ],
-      trap: [
-        ['813', '813.15', '813.19', '813.2', '813.24', '813.3'],
-        ['410', '410.12', '410.18', '410.2', '410.25', '410.9']
-      ],
-      three: [
-        ['004', '031', '031.2', '031.205', '031.25', '100'],
-        ['082', '082.1', '082.14', '082.145', '082.2', '105']
-      ]
-    };
-
     const PREP_CALLLIST_COURSES = [
-      { id: 'kdc', label: '1코스 · 분류기호 6개 나열' },
-      { id: 'book', label: '2코스 · 도서기호(초중종성·저작) 6개' },
-      { id: 'full', label: '3코스 · 전체 청구기호 8개 (2단 서가)' }
+      { id: 'kdc', label: '1코스 · 분류기호 나열' },
+      { id: 'book', label: '2코스 · 도서기호(초중종성·저작) 나열' },
+      { id: 'full', label: '3코스 · 전체 청구기호 실전' }
     ];
 
-    const PREP_CALLLIST_POOLS = {
-      kdc: [
-        [
-          { title: '어린이 백과', kdcText: '031', kdcVal: 31, author: '김12', group: 0, color: '#64748b' },
-          { title: '경제 이야기', kdcText: '325.1', kdcVal: 325.1, author: '박21', group: 300, color: '#ea580c' },
-          { title: '시장의 원리', kdcText: '325.19', kdcVal: 325.19, author: '이33', group: 300, color: '#d97706' },
-          { title: '화폐 여행', kdcText: '325.2', kdcVal: 325.2, author: '정44', group: 300, color: '#f59e0b' },
-          { title: '소나기', kdcText: '813.6', kdcVal: 813.6, author: '황56', group: 800, color: '#2563eb' },
-          { title: '삼국유사', kdcText: '911', kdcVal: 911, author: '일64', group: 900, color: '#9a3412' }
-        ],
-        [
-          { title: '컴퓨터 기초', kdcText: '004.6', kdcVal: 4.6, author: '강11', group: 0, color: '#64748b' },
-          { title: '심리 수업', kdcText: '189.2', kdcVal: 189.2, author: '윤24', group: 100, color: '#8b5cf6' },
-          { title: '별자리 지도', kdcText: '440.1', kdcVal: 440.1, author: '세68', group: 400, color: '#16a34a' },
-          { title: '우주 탐험', kdcText: '440.18', kdcVal: 440.18, author: '한32', group: 400, color: '#15803d' },
-          { title: '달과 우주', kdcText: '440.2', kdcVal: 440.2, author: '조45', group: 400, color: '#0891b2' },
-          { title: '방구석 미술', kdcText: '650.9', kdcVal: 650.9, author: '조66', group: 600, color: '#ca8a04' }
-        ]
-      ],
-      book: [
-        [
-          { title: '가을 편지', kdcText: '813.7', kdcVal: 813.7, author: '감12ㄱ', group: 800, color: '#2563eb' },
-          { title: '강물 노래', kdcText: '813.7', kdcVal: 813.7, author: '강12ㄴ', group: 800, color: '#0891b2' },
-          { title: '겨울 숲', kdcText: '813.7', kdcVal: 813.7, author: '경21ㄱ', group: 800, color: '#16a34a' },
-          { title: '길 위의 책', kdcText: '813.7', kdcVal: 813.7, author: '김54ㄱ', group: 800, color: '#7c3aed' },
-          { title: '하늘 교실', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅎ', group: 800, color: '#ea580c' },
-          { title: '봄의 소리', kdcText: '813.7', kdcVal: 813.7, author: '박31ㅂ', group: 800, color: '#d97706' }
-        ]
-      ],
-      full: [
-        [
-          { title: '백과사전', kdcText: '031', kdcVal: 31, author: '김14ㅂ', vol: 0, copy: 0, group: 0, color: '#64748b' },
-          { title: '정의란 무엇인가', kdcText: '330.1', kdcVal: 330.1, author: '샌24ㅈ', vol: 0, copy: 0, group: 300, color: '#ea580c' },
-          { title: '소나기', kdcText: '813.6', kdcVal: 813.6, author: '황56ㅅ', vol: 0, copy: 0, group: 800, color: '#2563eb' },
-          { title: '동백꽃', kdcText: '813.62', kdcVal: 813.62, author: '김64ㄷ', vol: 0, copy: 0, group: 800, color: '#0891b2' },
-          { title: '마법 책방 1', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅁ', vol: 1, copy: 1, group: 800, color: '#16a34a' },
-          { title: '마법 책방 2', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅁ', vol: 2, copy: 1, group: 800, color: '#15803d' },
-          { title: '마법 책방 2(복본)', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅁ', vol: 2, copy: 2, group: 800, color: '#0284c7' },
-          { title: '한국사 연감', kdcText: '911', kdcVal: 911, author: '이41ㅎ', vol: 0, year: 2024, copy: 0, group: 900, color: '#9a3412' }
-        ]
-      ]
+    const CARD_COUNT_OPTIONS = {
+      prep_jamo: [6, 9, 14],
+      prep_syllable: [6, 8, 10],
+      prep_decimal: [6, 8, 10],
+      prep_calllist: [6, 8, 12],
+      kdc_3: [4, 6, 8],
+      kdc_4: [4, 6, 8],
+      kdc_5: [4, 6, 8]
     };
+
+    const GEN_SURNAMES = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','홍','고','문','양','손','배','백','허','유','남','심'];
+    const GEN_GIVEN_CHARS = ['민','서','준','지','현','우','수','도','하','연','예','진','영','훈','성','재','원','은','채','윤','태','경','호','승','빈','아','율'];
+    const GEN_BOOK_THEMES = [
+      { group: 0, bases: ['004', '020', '031', '070'], prefixes: ['우리나라', '어린이', '알기 쉬운', '세상 모든', '신나는'], nouns: ['백과사전', '컴퓨터 교실', '도서관 안내', '신문 이야기', '정보 탐험'], color: '#64748b' },
+      { group: 100, bases: ['110', '150', '180', '189'], prefixes: ['마음을 여는', '생각이 자라는', '용기를 주는', '나를 만나는', '따뜻한'], nouns: ['철학 산책', '심리 노트', '생각의 숲', '감정 공부', '지혜 이야기'], color: '#8b5cf6' },
+      { group: 200, bases: ['210', '219', '220', '230'], prefixes: ['이야기로 읽는', '오래된', '별빛 속', '세계의', '어린이를 위한'], nouns: ['신화 여행', '종교 이야기', '옛 전설', '마음의 기도', '신화 백과'], color: '#db2777' },
+      { group: 300, bases: ['320', '325', '330', '350', '370'], prefixes: ['함께 사는', '우리 동네', '똑똑한', '세상을 바꾸는', '즐거운'], nouns: ['경제 수업', '법과 규칙', '사회 탐구', '용돈 관리', '민주주의 교실'], color: '#ea580c' },
+      { group: 400, bases: ['410', '440', '450', '470', '490'], prefixes: ['신기한', '별빛 가득', '호기심', '자연 속', '살아있는'], nouns: ['우주 탐험', '수학 놀이터', '생물 도감', '지구 과학', '동물 백과'], color: '#16a34a' },
+      { group: 500, bases: ['510', '530', '560', '594'], prefixes: ['생활 속', '손으로 만드는', '맛있는', '미래를 여는', '튼튼한'], nouns: ['발명 공작실', '건강 요리책', '로봇 기술', '건축 이야기', '안전 생활'], color: '#0891b2' },
+      { group: 600, bases: ['610', '650', '670', '690'], prefixes: ['알록달록', '방구석', '즐거운', '명화로 보는', '신나는'], nouns: ['미술관 산책', '음악 교실', '사진 일기', '운동 규칙', '디자인 여행'], color: '#ca8a04' },
+      { group: 700, bases: ['710', '715', '740', '744'], prefixes: ['재미있는', '매일 쓰는', '바르고 고운', '술술 읽히는', '참 쉬운'], nouns: ['우리말 사전', '맞춤법 나들이', '영어 단어장', '글쓰기 연습', '속담 모음'], color: '#65a30d' },
+      { group: 800, bases: ['811', '813', '814', '818'], prefixes: ['초록빛', '바람 부는', '햇살 가득', '달빛 아래', '가을날의', '비밀', '작은'], nouns: ['소나기', '동화집', '편지', '도서관', '산책길', '시집', '이야기', '일기'], color: '#2563eb' },
+      { group: 900, bases: ['909', '911', '980', '990'], prefixes: ['한눈에 보는', '시간 여행', '우리나라', '세계로 가는', '옛날'], nouns: ['한국사 여행', '위인 전기', '문화유산 답사', '세계사 지도', '역사 편지'], color: '#9a3412' }
+    ];
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function pickDistinctSample(arr, count) {
+      return arr.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(count, arr.length));
+    }
+
+    function composeHangul(cho, jung, jong = '') {
+      const ci = JAMO_CHO_19.indexOf(cho);
+      const ji = JAMO_JUNG_21.indexOf(jung);
+      const ki = JAMO_JONG_28.indexOf(jong);
+      if (ci < 0 || ji < 0 || ki < 0) return '가';
+      return String.fromCharCode(0xAC00 + (ci * 21 + ji) * 28 + ki);
+    }
+
+    function generateProceduralSyllables(course, count) {
+      const BASIC_CHO = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const EXT_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const NATURAL_VOWELS = ['ㅏ','ㅐ','ㅑ','ㅓ','ㅔ','ㅕ','ㅗ','ㅘ','ㅚ','ㅛ','ㅜ','ㅝ','ㅠ','ㅡ','ㅣ'];
+      const CORE_VOWELS = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+      const NATURAL_JONG = ['','ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅎ'];
+
+      if (course === 'cho') {
+        const jung = pickRandom(['ㅏ','ㅓ','ㅗ','ㅜ','ㅣ']);
+        const jong = pickRandom(['','','','ㄱ','ㄴ','ㅁ','ㅇ']);
+        const pool = count >= 8 ? EXT_CHO : BASIC_CHO;
+        const chosen = pickDistinctSample(pool, count);
+        return chosen.map((c) => composeHangul(c, jung, jong));
+      }
+      if (course === 'jung') {
+        const cho = pickRandom(['ㄱ','ㄴ','ㄷ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ']);
+        const jong = pickRandom(['','','ㄱ','ㄴ','ㄹ','ㅁ','ㅇ']);
+        const vPool = count <= 6 ? CORE_VOWELS : NATURAL_VOWELS;
+        const chosen = pickDistinctSample(vPool, count);
+        return chosen.map((v) => composeHangul(cho, v, jong));
+      }
+      if (course === 'jong') {
+        const cho = pickRandom(['ㄱ','ㄴ','ㄷ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ']);
+        const jung = pickRandom(['ㅏ','ㅓ','ㅗ','ㅜ','ㅣ']);
+        const rest = pickDistinctSample(NATURAL_JONG.slice(1), count - 1);
+        return ['', ...rest].map((k) => composeHangul(cho, jung, k));
+      }
+      // 'mix': 2~3 초성 그룹으로 묶어 자연스러운 글자들로 초·중·종성 비교 세트 생성
+      const NATURAL_DOUBLES = ['까','깜','꺼','꼬','꾸','꿈','싸','쌍','써','쏘','짜','짝','짱'];
+      const heads = pickDistinctSample(['ㄱ','ㄴ','ㄷ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'], Math.min(3, Math.max(2, Math.ceil(count / 3))));
+      const set = new Set();
+      let guard = 0;
+      while (set.size < count && guard < 120) {
+        guard += 1;
+        if (Math.random() < 0.16 && set.size > 0) {
+          set.add(pickRandom(NATURAL_DOUBLES));
+          continue;
+        }
+        const cho = heads[set.size % heads.length];
+        const jung = pickRandom(['ㅏ','ㅐ','ㅓ','ㅔ','ㅗ','ㅜ','ㅡ','ㅣ']);
+        const jong = pickRandom(['','','ㄱ','ㄴ','ㄹ','ㅁ','ㅇ']);
+        set.add(composeHangul(cho, jung, jong));
+      }
+      return Array.from(set).slice(0, count);
+    }
+
+    function generateProceduralDecimals(course, count) {
+      const out = new Set();
+      if (course === 'basic') {
+        const start = pickRandom([120, 210, 320, 410, 520, 650, 710, 810, 910]);
+        out.add(String(start));
+        out.add(String(start + 1));
+        let guard = 0;
+        while (out.size < count && guard < 120) {
+          guard += 1;
+          const ip = start + Math.floor(Math.random() * 3);
+          if (Math.random() < 0.25) out.add(String(ip));
+          else out.add(`${ip}.${1 + Math.floor(Math.random() * 9)}`);
+        }
+      } else if (course === 'trap') {
+        const base = pickRandom([325, 440, 512, 650, 813, 911]);
+        out.add(String(base));
+        const d1List = pickDistinctSample([1, 2, 3, 4, 5, 6, 7], Math.min(4, Math.ceil(count / 2)));
+        for (const d1 of d1List) {
+          if (out.size >= count) break;
+          out.add(`${base}.${d1}`);
+          if (out.size < count) {
+            const d2 = 1 + Math.floor(Math.random() * 8);
+            out.add(`${base}.${d1}${d2}`);
+          }
+          if (out.size < count && Math.random() < 0.65) {
+            const d2b = 2 + Math.floor(Math.random() * 7);
+            out.add(`${base}.${d1}${d2b}`);
+          }
+        }
+        let guard = 0;
+        while (out.size < count && guard < 120) {
+          guard += 1;
+          const d1 = 1 + Math.floor(Math.random() * 9);
+          const d2 = Math.random() < 0.5 ? '' : String(1 + Math.floor(Math.random() * 9));
+          out.add(`${base}.${d1}${d2}`);
+        }
+      } else {
+        // 'three': 0으로 시작하는 3자리 숫자 + 소수 셋째 자리
+        const leadBases = pickDistinctSample(['004', '021', '031', '052', '082'], 2);
+        const mainLead = leadBases[1];
+        out.add(leadBases[0]);
+        out.add(mainLead);
+        const d1A = 1 + Math.floor(Math.random() * 4);
+        const d1B = d1A + 1 + Math.floor(Math.random() * 3);
+        out.add(`${mainLead}.${d1A}`);
+        out.add(`${mainLead}.${d1A}${2 + Math.floor(Math.random() * 6)}`);
+        out.add(`${mainLead}.${d1A}${Math.floor(Math.random() * 5)}${1 + Math.floor(Math.random() * 8)}`);
+        out.add(`${mainLead}.${d1B}`);
+        if (out.size < count) out.add(`${100 + Math.floor(Math.random() * 20)}`);
+        let guard = 0;
+        while (out.size < count && guard < 120) {
+          guard += 1;
+          const d1 = 1 + Math.floor(Math.random() * 8);
+          const d2 = Math.floor(Math.random() * 9);
+          const d3 = Math.random() < 0.5 ? String(1 + Math.floor(Math.random() * 9)) : '';
+          out.add(`${mainLead}.${d1}${d2}${d3}`);
+        }
+      }
+      return Array.from(out).slice(0, count);
+    }
+
+    function generateBookMeta(group, kdcText, authorOverride = null, titleOverride = null) {
+      const theme = GEN_BOOK_THEMES.find((t) => t.group === group) || GEN_BOOK_THEMES[8];
+      const title = titleOverride || `${pickRandom(theme.prefixes)} ${pickRandom(theme.nouns)}`;
+      const surname = pickRandom(GEN_SURNAMES);
+      const given = pickRandom(GEN_GIVEN_CHARS) + pickRandom(GEN_GIVEN_CHARS);
+      const authorName = surname + given;
+      const author = authorOverride || generateAuthorCode(authorName, title);
+      return {
+        title,
+        authorName,
+        author,
+        kdcText,
+        kdcVal: parseFloat(kdcText) || 0,
+        group: theme.group,
+        color: theme.color,
+        vol: 0,
+        copy: 0,
+        year: 0,
+        loc: ''
+      };
+    }
+
+    function generateProceduralBooks(mode, count) {
+      const books = [];
+      const seen = new Set();
+
+      if (mode === 'int3') {
+        // 최소 1권은 0으로 시작하는 총류(0xx) 포함
+        const zeroTheme = GEN_BOOK_THEMES[0];
+        const zBase = pickRandom(zeroTheme.bases);
+        const zb = generateBookMeta(0, zBase);
+        seen.add(zb.kdcText);
+        books.push(zb);
+
+        const themesPool = pickDistinctSample(GEN_BOOK_THEMES.slice(1), Math.min(9, count - 1));
+        for (const th of themesPool) {
+          if (books.length >= count) break;
+          const kdc = pickRandom(th.bases);
+          if (!seen.has(kdc)) {
+            seen.add(kdc);
+            books.push(generateBookMeta(th.group, kdc));
+          }
+        }
+        let guard = 0;
+        while (books.length < count && guard < 120) {
+          guard += 1;
+          const th = pickRandom(GEN_BOOK_THEMES);
+          const baseNum = parseInt(pickRandom(th.bases), 10);
+          const kdc = String(baseNum + Math.floor(Math.random() * 9)).padStart(3, '0');
+          if (!seen.has(kdc)) {
+            seen.add(kdc);
+            books.push(generateBookMeta(th.group, kdc));
+          }
+        }
+        return books;
+      }
+
+      if (mode === 'dec') {
+        const th = pickRandom(GEN_BOOK_THEMES.filter((t) => [300, 400, 500, 600, 800, 900].includes(t.group)));
+        const base = pickRandom(th.bases);
+        const decs = generateProceduralDecimals('trap', count).map((d) => {
+          const parts = d.split('.');
+          return parts[1] ? `${base}.${parts[1]}` : base;
+        });
+        const uniqueDecs = Array.from(new Set(decs));
+        let guard = 0;
+        while (uniqueDecs.length < count && guard < 100) {
+          guard += 1;
+          const cand = `${base}.${1 + Math.floor(Math.random() * 9)}${Math.random() < 0.5 ? '' : 1 + Math.floor(Math.random() * 9)}`;
+          if (!uniqueDecs.includes(cand)) uniqueDecs.push(cand);
+        }
+        return uniqueDecs.slice(0, count).map((kdc) => generateBookMeta(th.group, kdc));
+      }
+
+      if (mode === 'author') {
+        const th = pickRandom(GEN_BOOK_THEMES.filter((t) => [300, 400, 800, 900].includes(t.group)));
+        const sharedKdc = `${pickRandom(th.bases)}.${1 + Math.floor(Math.random() * 8)}`;
+        const style = Math.floor(Math.random() * 3); // 0: 성씨 초·중·종성 혼합, 1: 동일 성씨 숫자+저작 혼합, 2: 동일 저자 저작기호(제목 초성) 집중
+        const usedAuth = new Set();
+
+        if (style === 2) {
+          const sur = pickRandom(['김', '이', '박', '정', '최', '한']);
+          const num = 15 + Math.floor(Math.random() * 75);
+          const workChars = pickDistinctSample(['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'], Math.min(count, 6));
+          for (const wc of workChars) {
+            const auth = `${sur}${num}${wc}`;
+            usedAuth.add(auth);
+            const title = `${wc === 'ㄱ' ? '가을' : (wc === 'ㄴ' ? '나무' : (wc === 'ㄷ' ? '달빛' : (wc === 'ㄹ' ? '라일락' : (wc === 'ㅁ' ? '마법' : (wc === 'ㅂ' ? '바람' : (wc === 'ㅅ' ? '소나기' : (wc === 'ㅇ' ? '아침' : (wc === 'ㅈ' ? '자전거' : '하늘'))))))))} ${pickRandom(th.nouns)}`;
+            books.push(generateBookMeta(th.group, sharedKdc, auth, title));
+          }
+        } else if (style === 1) {
+          const SURNAME_CLUSTERS = [
+            ['강','경','고','구','국','권','김'],
+            ['박','반','방','배','백','변','봉'],
+            ['사','서','선','성','손','송','신','심'],
+            ['안','양','어','엄','오','우','유','윤','이','임'],
+            ['장','전','정','조','주','진','차','최']
+          ];
+          const syls = pickDistinctSample(pickRandom(SURNAME_CLUSTERS), Math.min(count, 6));
+          for (const s of syls) {
+            const num = 12 + Math.floor(Math.random() * 80);
+            const wc = pickRandom(['ㄱ','ㄴ','ㄷ','ㅁ','ㅂ','ㅅ','ㅇ','ㅎ']);
+            const auth = `${s}${num}${wc}`;
+            if (!usedAuth.has(auth)) {
+              usedAuth.add(auth);
+              books.push(generateBookMeta(th.group, sharedKdc, auth));
+            }
+          }
+        }
+        let guard = 0;
+        while (books.length < count && guard < 120) {
+          guard += 1;
+          const sur = pickRandom(GEN_SURNAMES);
+          const num = 11 + Math.floor(Math.random() * 88);
+          const wc = pickRandom(['ㄱ','ㄴ','ㄷ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ']);
+          const auth = `${sur}${num}${wc}`;
+          if (!usedAuth.has(auth)) {
+            usedAuth.add(auth);
+            books.push(generateBookMeta(th.group, sharedKdc, auth));
+          }
+        }
+        return books.slice(0, count);
+      }
+
+      // 'full': 분류기호(0xx + 정수 + 소수점 함정) + 동일 분류 저자/저작기호 + 권차/연대/복본 혼합
+      const decList = generateProceduralDecimals('trap', Math.min(4, Math.max(2, Math.floor(count / 3))));
+      for (const d of decList) {
+        if (!seen.has(d)) {
+          seen.add(d);
+          const grp = Math.floor(parseFloat(d) / 100) * 100;
+          books.push(generateBookMeta(grp, d));
+        }
+      }
+      // 0xx 책 1권
+      if (books.length < count) {
+        const zKdc = pickRandom(['004', '020', '031']);
+        books.push(generateBookMeta(0, zKdc));
+      }
+      // 동일 분류 시리즈(v.1, v.2, v.2 c.2)
+      if (books.length + 3 <= count) {
+        const sTh = GEN_BOOK_THEMES[8];
+        const sKdc = '813.8';
+        const sSur = pickRandom(['김', '이', '박', '최']);
+        const sNum = 20 + Math.floor(Math.random() * 70);
+        const sTitle = pickRandom(['마법 도서관', '비밀 책방', '숲속 탐험대', '별빛 학교']);
+        const sAuth = `${sSur}${sNum}${getChosung(sTitle.charAt(0))}`;
+        books.push({ ...generateBookMeta(800, sKdc, sAuth, `${sTitle} 1`), vol: 1, copy: 1 });
+        books.push({ ...generateBookMeta(800, sKdc, sAuth, `${sTitle} 2`), vol: 2, copy: 1, showCopyOne: true });
+        books.push({ ...generateBookMeta(800, sKdc, sAuth, `${sTitle} 2(복본)`), vol: 2, copy: 2 });
+      }
+      // 연대기호 책 1권 (911)
+      if (books.length < count) {
+        books.push({ ...generateBookMeta(900, '911', null, '한국사 연감'), year: 2023 + Math.floor(Math.random() * 3) });
+      }
+      let guard = 0;
+      while (books.length < count && guard < 120) {
+        guard += 1;
+        const th = pickRandom(GEN_BOOK_THEMES);
+        const base = pickRandom(th.bases);
+        const kdc = Math.random() < 0.5 ? base : `${base}.${1 + Math.floor(Math.random() * 8)}`;
+        books.push(generateBookMeta(th.group, kdc));
+      }
+      return books.slice(0, count);
+    }
 
     const KDC2_BOOKS = [
       { title: '정의란 무엇인가', author: '마이클 샌델', group: 300, clue: '법과 정의, 사회 규칙을 다룬 책', callNo: '330.1 샌24ㅈ', color: '#ea580c' },
+      { title: '어린이 경제 교실', author: '박저축', group: 300, clue: '용돈, 시장, 물건 사고팔기를 배워요', callNo: '325.2 박72ㅇ', color: '#ea580c' },
       { title: '코스모스', author: '칼 세이건', group: 400, clue: '우주와 별, 자연의 과학 원리를 탐구하는 책', callNo: '440 세68ㅋ', color: '#16a34a' },
+      { title: '신기한 공룡 도감', author: '최자연', group: 400, clue: '생물과 지구, 자연 관찰을 다룬 책', callNo: '470 최72ㅅ', color: '#16a34a' },
       { title: '방구석 미술관', author: '조원재', group: 600, clue: '명화와 화가들의 예술 이야기를 담은 책', callNo: '650.9 조66ㅂ', color: '#ca8a04' },
+      { title: '즐거운 음악 시간', author: '한소리', group: 600, clue: '악기, 노래, 예술 감상을 담은 책', callNo: '670 한54ㅈ', color: '#ca8a04' },
       { title: '소나기', author: '황순원', group: 800, clue: '마음을 울리는 한국 단편 소설', callNo: '813.6 황56ㅅ', color: '#2563eb' },
+      { title: '불편한 편의점', author: '김호연', group: 800, clue: '따뜻한 이야기가 담긴 현대 소설', callNo: '813.7 김95ㅂ', color: '#2563eb' },
       { title: '삼국유사', author: '일연', group: 900, clue: '우리나라 옛 역사와 이야기를 기록한 책', callNo: '911 일64ㅅ', color: '#9a3412' },
+      { title: '나의 문화유산답사기', author: '유홍준', group: 900, clue: '우리나라 역사 유적지와 답사 이야기', callNo: '981.1 유95ㄴ', color: '#9a3412' },
       { title: '재미있는 컴퓨터 백과', author: '김코딩', group: 0, clue: '여러 분야 정보를 모은 백과사전·컴퓨터 책', callNo: '004 김84ㅈ', color: '#64748b' },
       { title: '미움받을 용기', author: '기시미 이치로', group: 100, clue: '마음과 생각, 철학과 심리를 다룬 책', callNo: '189.2 기58ㅁ', color: '#8b5cf6' },
       { title: '그리스 로마 신화', author: '이윤기', group: 200, clue: '신화와 종교 이야기를 담은 책', callNo: '219 이66ㄱ', color: '#db2777' },
@@ -4101,69 +4413,6 @@
       { title: '강아지똥', author: '권정생', group: 8138, clue: '어린이가 읽는 따뜻한 그림 동화', callNo: '813.8 권72ㄱ', color: '#d97706' },
       { title: '무소유', author: '법정', group: 814, clue: '일상의 깨달음을 잔잔하게 적은 수필집', callNo: '814.6 법72ㅁ', color: '#16a34a' },
       { title: '인연', author: '피천득', group: 814, clue: '삶의 기억과 감상을 담은 한국 수필', callNo: '814.6 피84ㅇ', color: '#15803d' }
-    ];
-
-    const KDC3_SETS = [
-      [
-        { title: '생각의 숲', kdcText: '100', kdcVal: 100, group: 100, color: '#8b5cf6' },
-        { title: '함께 사는 사회', kdcText: '320', kdcVal: 320, group: 300, color: '#ea580c' },
-        { title: '별빛 탐험대', kdcText: '440', kdcVal: 440, group: 400, color: '#16a34a' },
-        { title: '가을 문학집', kdcText: '810', kdcVal: 810, group: 800, color: '#2563eb' }
-      ],
-      [
-        { title: '어린이 백과', kdcText: '031', kdcVal: 31, group: 0, color: '#64748b' },
-        { title: '즐거운 음악실', kdcText: '670', kdcVal: 670, group: 600, color: '#ca8a04' },
-        { title: '우리말 나들이', kdcText: '710', kdcVal: 710, group: 700, color: '#65a30d' },
-        { title: '한국사 여행', kdcText: '911', kdcVal: 911, group: 900, color: '#9a3412' }
-      ],
-      [
-        { title: '도서관 안내', kdcText: '020', kdcVal: 20, group: 0, color: '#64748b' },
-        { title: '마음 이야기', kdcText: '180', kdcVal: 180, group: 100, color: '#8b5cf6' },
-        { title: '건강 요리책', kdcText: '594', kdcVal: 594, group: 500, color: '#0891b2' },
-        { title: '세계 역사', kdcText: '909', kdcVal: 909, group: 900, color: '#9a3412' }
-      ]
-    ];
-
-    const KDC4_SETS = [
-      [
-        { title: '소나기', kdcText: '813.6', kdcVal: 813.6, group: 800, color: '#2563eb' },
-        { title: '동백꽃', kdcText: '813.62', kdcVal: 813.62, group: 800, color: '#0891b2' },
-        { title: '봄봄', kdcText: '813.68', kdcVal: 813.68, group: 800, color: '#7c3aed' },
-        { title: '아몬드', kdcText: '813.7', kdcVal: 813.7, group: 800, color: '#16a34a' }
-      ],
-      [
-        { title: '시장 경제 첫걸음', kdcText: '325.1', kdcVal: 325.1, group: 300, color: '#ea580c' },
-        { title: '화폐의 비밀', kdcText: '325.14', kdcVal: 325.14, group: 300, color: '#d97706' },
-        { title: '우리 동네 가게', kdcText: '325.2', kdcVal: 325.2, group: 300, color: '#2563eb' },
-        { title: '저축과 용돈', kdcText: '325.25', kdcVal: 325.25, group: 300, color: '#15803d' }
-      ],
-      [
-        { title: '별자리 관찰', kdcText: '440.15', kdcVal: 440.15, group: 400, color: '#16a34a' },
-        { title: '은하수 지도', kdcText: '440.19', kdcVal: 440.19, group: 400, color: '#0891b2' },
-        { title: '태양계 여행', kdcText: '440.2', kdcVal: 440.2, group: 400, color: '#2563eb' },
-        { title: '행성의 비밀', kdcText: '440.23', kdcVal: 440.23, group: 400, color: '#7c3aed' }
-      ]
-    ];
-
-    const KDC5_SETS = [
-      [
-        { title: '바람의 노래', kdcText: '813.7', kdcVal: 813.7, author: '강12', group: 800, color: '#2563eb' },
-        { title: '완득이', kdcText: '813.7', kdcVal: 813.7, author: '김54', group: 800, color: '#16a34a' },
-        { title: '푸른 하늘', kdcText: '813.7', kdcVal: 813.7, author: '박31', group: 800, color: '#d97706' },
-        { title: '꿈 백화점', kdcText: '813.7', kdcVal: 813.7, author: '이88', group: 800, color: '#7c3aed' }
-      ],
-      [
-        { title: '감나무 집', kdcText: '813.7', kdcVal: 813.7, author: '감21', group: 800, color: '#0891b2' },
-        { title: '강물 위 다리', kdcText: '813.7', kdcVal: 813.7, author: '강21', group: 800, color: '#2563eb' },
-        { title: '고래의 편지', kdcText: '813.7', kdcVal: 813.7, author: '고45', group: 800, color: '#ea580c' },
-        { title: '김밥 도서관', kdcText: '813.7', kdcVal: 813.7, author: '김54', group: 800, color: '#15803d' }
-      ],
-      [
-        { title: '가을 도서관', kdcText: '813.7', kdcVal: 813.7, author: '김54ㄱ', group: 800, color: '#2563eb' },
-        { title: '바다 도서관', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅂ', group: 800, color: '#0891b2' },
-        { title: '숲속 도서관', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅅ', group: 800, color: '#16a34a' },
-        { title: '하늘 도서관', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅎ', group: 800, color: '#7c3aed' }
-      ]
     ];
 
     const HANGUL_CONSONANTS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -4305,6 +4554,22 @@
       return copy;
     }
 
+    function getDesiredCardCount(taskId, course = null) {
+      if (taskId === 'prep_jamo' && course === 'all14') return 14;
+      const opts = CARD_COUNT_OPTIONS[taskId];
+      if (!opts) return 4;
+      if (state.kdcState && state.kdcState.taskId === taskId && state.kdcState.cardCount) {
+        if (taskId === 'prep_jamo' && course === 'vowel') return Math.min(state.kdcState.cardCount, 10);
+        if (taskId === 'prep_jamo' && course === 'double') return Math.min(state.kdcState.cardCount, 12);
+        return state.kdcState.cardCount;
+      }
+      if (taskId === 'prep_calllist' && course === 'full') return 8;
+      if (taskId.startsWith('kdc_')) {
+        return state.difficulty === 1 ? 4 : (state.difficulty === 3 ? 8 : 6);
+      }
+      return opts[0];
+    }
+
     function initKdcRound(taskId) {
       state.stepIndex = 0;
       state.craft = { mistakes: [], log: [] };
@@ -4312,18 +4577,29 @@
 
       if (taskId === 'prep_jamo') {
         const course = prevCourse || 'basic';
+        const cardCount = getDesiredCardCount(taskId, course);
         let pool = [];
         let refList = [];
-        if (course === 'basic') {
+        if (course === 'all14') {
           refList = JAMO_BASIC_14;
-          pool = JAMO_BASIC_14.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+          pool = JAMO_BASIC_14.slice();
+        } else if (course === 'basic') {
+          refList = JAMO_BASIC_14;
+          pool = pickDistinctSample(JAMO_BASIC_14, Math.min(cardCount, 14));
         } else if (course === 'double') {
           refList = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-          const pairs = [['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ'], ['ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ'], ['ㄷ','ㄸ','ㅅ','ㅆ','ㅈ','ㅉ']];
-          pool = pairs[Math.floor(Math.random() * pairs.length)].slice();
+          const pairs = [['ㄱ','ㄲ'],['ㄷ','ㄸ'],['ㅂ','ㅃ'],['ㅅ','ㅆ'],['ㅈ','ㅉ']];
+          const chosenPairs = pickDistinctSample(pairs, Math.max(2, Math.floor(cardCount / 3)));
+          const chosenSet = new Set(chosenPairs.flat());
+          const extra = refList.filter((c) => !chosenSet.has(c)).sort(() => Math.random() - 0.5);
+          for (const e of extra) {
+            if (chosenSet.size >= Math.min(cardCount, 12)) break;
+            chosenSet.add(e);
+          }
+          pool = Array.from(chosenSet);
         } else {
           refList = JAMO_VOWEL_10;
-          pool = JAMO_VOWEL_10.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+          pool = pickDistinctSample(JAMO_VOWEL_10, Math.min(cardCount, 10));
         }
         const sorted = pool.slice().sort(compareHangulChar).map((ch, i) => ({
           id: `pj_${i}`, ch, name: JAMO_NAMES[ch] || ch,
@@ -4331,7 +4607,7 @@
         }));
         const items = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, course, refList, items, sorted,
+          taskId, course, cardCount: sorted.length, refList, items, sorted,
           slots: Array(sorted.length).fill(null),
           selectedBookId: items[0].id,
           showGuide: state.practiceMode !== 'practicum',
@@ -4339,15 +4615,15 @@
         };
       } else if (taskId === 'prep_syllable') {
         const course = prevCourse || 'cho';
-        const sets = PREP_SYLLABLE_POOLS[course];
-        const rawChars = sets[Math.floor(Math.random() * sets.length)];
+        const cardCount = getDesiredCardCount(taskId, course);
+        const rawChars = generateProceduralSyllables(course, cardCount);
         const sorted = rawChars.slice().sort(compareHangulChar).map((ch, i) => ({
           id: `ps_${i}`, ch, decomp: decomposeHangul(ch),
           color: course === 'cho' ? '#2563eb' : (course === 'jung' ? '#15803d' : (course === 'jong' ? '#d97706' : '#7c3aed'))
         }));
         const items = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, course, items, sorted,
+          taskId, course, cardCount: sorted.length, items, sorted,
           slots: Array(sorted.length).fill(null),
           selectedBookId: items[0].id,
           showDecomp: state.practiceMode !== 'practicum',
@@ -4355,15 +4631,15 @@
         };
       } else if (taskId === 'prep_decimal') {
         const course = prevCourse || 'trap';
-        const sets = PREP_DECIMAL_POOLS[course];
-        const rawNums = sets[Math.floor(Math.random() * sets.length)];
+        const cardCount = getDesiredCardCount(taskId, course);
+        const rawNums = generateProceduralDecimals(course, cardCount);
         const maxDec = Math.max(2, ...rawNums.map((s) => (s.split('.')[1] || '').length));
         const sorted = rawNums.slice().sort(compareDecimalText).map((numStr, i) => ({
           id: `pd_${i}`, numStr, maxDec
         }));
         const items = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, course, maxDec, items, sorted,
+          taskId, course, cardCount: sorted.length, maxDec, items, sorted,
           slots: Array(sorted.length).fill(null),
           selectedBookId: items[0].id,
           showDecimalGuide: state.practiceMode !== 'practicum',
@@ -4371,12 +4647,15 @@
         };
       } else if (taskId === 'prep_calllist') {
         const course = prevCourse || 'kdc';
-        const sets = PREP_CALLLIST_POOLS[course];
-        const rawList = sets[Math.floor(Math.random() * sets.length)];
-        const sorted = rawList.slice().sort(cmpKdcBook).map((b, i) => ({ ...b, id: `pc_${i}` }));
+        const cardCount = getDesiredCardCount(taskId, course);
+        const genMode = course === 'kdc' ? 'dec' : (course === 'book' ? 'author' : 'full');
+        const rawList = course === 'kdc' && Math.random() < 0.5
+          ? generateProceduralBooks('int3', Math.ceil(cardCount / 2)).concat(generateProceduralBooks('dec', Math.floor(cardCount / 2)))
+          : generateProceduralBooks(genMode, cardCount);
+        const sorted = rawList.slice(0, cardCount).sort(cmpKdcBook).map((b, i) => ({ ...b, id: `pc_${i}` }));
         const books = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, course, books, sorted,
+          taskId, course, cardCount: sorted.length, books, sorted,
           slots: Array(sorted.length).fill(null),
           selectedBookId: books[0].id,
           wrongSlots: []
@@ -4414,12 +4693,12 @@
           selectedBookId: books[0].id
         };
       } else if (taskId === 'kdc_3') {
-        const set = KDC3_SETS[Math.floor(Math.random() * KDC3_SETS.length)];
-        const count = state.difficulty === 1 ? 3 : 4;
-        const sorted = set.slice(0, count).sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k3_${i}` }));
+        const cardCount = getDesiredCardCount(taskId);
+        const generated = generateProceduralBooks('int3', cardCount);
+        const sorted = generated.sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k3_${i}` }));
         const books = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId,
+          taskId, cardCount: sorted.length,
           books,
           sorted,
           slots: Array(sorted.length).fill(null),
@@ -4427,11 +4706,12 @@
           wrongSlots: []
         };
       } else if (taskId === 'kdc_4') {
-        const set = KDC4_SETS[Math.floor(Math.random() * KDC4_SETS.length)];
-        const sorted = set.slice().sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k4_${i}` }));
+        const cardCount = getDesiredCardCount(taskId);
+        const generated = generateProceduralBooks('dec', cardCount);
+        const sorted = generated.sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k4_${i}` }));
         const books = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId,
+          taskId, cardCount: sorted.length,
           books,
           sorted,
           slots: Array(sorted.length).fill(null),
@@ -4440,11 +4720,12 @@
           wrongSlots: []
         };
       } else if (taskId === 'kdc_5') {
-        const set = KDC5_SETS[Math.floor(Math.random() * KDC5_SETS.length)];
-        const sorted = set.slice().sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k5_${i}` }));
+        const cardCount = getDesiredCardCount(taskId);
+        const generated = generateProceduralBooks('author', cardCount);
+        const sorted = generated.sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k5_${i}` }));
         const books = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId,
+          taskId, cardCount: sorted.length,
           books,
           sorted,
           slots: Array(sorted.length).fill(null),
@@ -4453,13 +4734,19 @@
           wrongSlots: []
         };
       } else if (taskId === 'kdc_6') {
+        const seriesName = pickRandom(['마법 도서관', '우주 탐험대', '숲속 과학실', '비밀 책방', '별빛 학교']);
+        const sKdc = pickRandom(['813.8', '440.2', '911', '325.1']);
+        const sGrp = Math.floor(parseFloat(sKdc) / 100) * 100;
+        const sAuth = `${pickRandom(['김','이','박','최','정'])}${20 + Math.floor(Math.random() * 70)}${getChosung(seriesName.charAt(0))}`;
+        const childTitle = pickRandom(['꼬마 도서관 탐험', '아기 곰의 하루', '동화 속 친구들', '무지개 유치원']);
+        const refTitle = pickRandom(['한국어 대백과사전', '어린이 과학 백과', '한국사 연표 사전', '세계 지도 대백과']);
         const items = [
-          { id: 'k6_1', title: '마법 도서관 1', kdcText: '813.8', kdcVal: 813.8, author: '김54', vol: 1, copy: 1, loc: '', group: 800, color: '#2563eb' },
-          { id: 'k6_2', title: '마법 도서관 2', kdcText: '813.8', kdcVal: 813.8, author: '김54', vol: 2, copy: 1, loc: '', group: 800, color: '#1d4ed8' },
-          { id: 'k6_3', title: '마법 도서관 2(복본)', kdcText: '813.8', kdcVal: 813.8, author: '김54', vol: 2, copy: 2, loc: '', group: 800, color: '#0284c7' },
-          { id: 'k6_4', title: '마법 도서관 3', kdcText: '813.8', kdcVal: 813.8, author: '김54', vol: 3, copy: 1, loc: '', group: 800, color: '#0891b2' },
-          { id: 'k6_child', title: '꼬마 도서관 탐험', kdcText: '813.8', kdcVal: 813.8, author: '김54', vol: 0, copy: 0, loc: '아', group: 800, color: '#f59e0b' },
-          { id: 'k6_ref', title: '한국어 대백과사전', kdcText: '031', kdcVal: 31, author: '박45', vol: 0, copy: 0, loc: '참고', group: 0, color: '#64748b' }
+          { id: 'k6_1', title: `${seriesName} 1`, kdcText: sKdc, kdcVal: parseFloat(sKdc), author: sAuth, vol: 1, copy: 1, loc: '', group: sGrp, color: '#2563eb' },
+          { id: 'k6_2', title: `${seriesName} 2`, kdcText: sKdc, kdcVal: parseFloat(sKdc), author: sAuth, vol: 2, copy: 1, showCopyOne: true, loc: '', group: sGrp, color: '#1d4ed8' },
+          { id: 'k6_3', title: `${seriesName} 2(복본)`, kdcText: sKdc, kdcVal: parseFloat(sKdc), author: sAuth, vol: 2, copy: 2, loc: '', group: sGrp, color: '#0284c7' },
+          { id: 'k6_4', title: `${seriesName} 3`, kdcText: sKdc, kdcVal: parseFloat(sKdc), author: sAuth, vol: 3, copy: 1, loc: '', group: sGrp, color: '#0891b2' },
+          { id: 'k6_child', title: childTitle, kdcText: '813.8', kdcVal: 813.8, author: `${pickRandom(['강','손','한'])}${11 + Math.floor(Math.random() * 80)}`, vol: 0, copy: 0, loc: '아', group: 800, color: '#f59e0b' },
+          { id: 'k6_ref', title: refTitle, kdcText: '031', kdcVal: 31, author: `${pickRandom(['박','이','정'])}${11 + Math.floor(Math.random() * 80)}`, vol: 0, copy: 0, loc: '참고', group: 0, color: '#64748b' }
         ];
         const books = shuffleDistinct(items);
         state.kdcState = {
@@ -4516,10 +4803,22 @@
           }
         ];
 
+        const pool300 = [
+          { ...generateBookMeta(300, '330.1', null, '정의란 무엇인가'), id: 'c_330' },
+          { ...generateBookMeta(300, '325.4', null, '용돈 경제 교실'), id: 'c_325' }
+        ];
+        const pool800Top = [
+          { ...generateBookMeta(800, '813.62', null, '동백꽃'), id: 'c_81362' },
+          { ...generateBookMeta(800, '812.4', null, '우리 희곡집'), id: 'c_812' }
+        ];
+        const poolChild = [
+          { ...generateBookMeta(800, '813.8', null, '동화 숲속 친구'), id: 'c_child', loc: '아', color: '#f59e0b' },
+          { ...generateBookMeta(800, '813.8', null, '꼬마 여우의 여행'), id: 'c_child2', loc: '아', color: '#d97706' }
+        ];
+
         if (mode === 'audit') {
-          // 오배가(잘못 꽂힌 책 2권) 삽입: 1) 사회과학 330.1 책이 문학 1단 맨 앞에 꽂힘, 2) 아동[아] 책이 문학 2단 맨 뒤에 꽂힘
-          const mis1 = { id: 'mis_330', title: '정의란 무엇인가', kdcText: '330.1', kdcVal: 330.1, author: '마42ㅈ', vol: 0, copy: 0, loc: '', group: 300, color: '#ea580c', misplaced: true };
-          const mis2 = { id: 'mis_child', title: '동화 숲속 친구', kdcText: '813.8', kdcVal: 813.8, author: '조24ㄷ', vol: 0, copy: 0, loc: '아', group: 800, color: '#f59e0b', misplaced: true };
+          const mis1 = { ...pickRandom(pool300), id: 'mis_1', misplaced: true };
+          const mis2 = { ...pickRandom(poolChild), id: 'mis_2', misplaced: true };
           shelves[0].books.unshift(mis1);
           shelves[1].books.push(mis2);
           state.kdcState = {
@@ -4535,13 +4834,15 @@
           return;
         }
 
+        const serTitle = pickRandom(['우주 도서관', '마법 책방', '비밀 탐험대']);
+        const serAuth = `${pickRandom(['김','박','이'])}${20 + Math.floor(Math.random() * 70)}${getChosung(serTitle.charAt(0))}`;
         const cartBooks = [
-          { id: 'c_330', title: '정의란 무엇인가', kdcText: '330.1', kdcVal: 330.1, author: '마42ㅈ', vol: 0, copy: 0, loc: '', group: 300, color: '#ea580c' },
-          { id: 'c_81362', title: '동백꽃', kdcText: '813.62', kdcVal: 813.62, author: '박21ㄷ', vol: 0, copy: 0, loc: '', group: 800, color: '#0891b2' },
-          { id: 'c_8137v1', title: '우주 도서관 1', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅇ', vol: 1, copy: 1, loc: '', group: 800, color: '#16a34a' },
-          { id: 'c_8137v2', title: '우주 도서관 2', kdcText: '813.7', kdcVal: 813.7, author: '김54ㅇ', vol: 2, copy: 1, loc: '', group: 800, color: '#15803d' },
-          { id: 'c_8138', title: '햇살 교실', kdcText: '813.8', kdcVal: 813.8, author: '한15ㅎ', vol: 0, copy: 0, loc: '', group: 800, color: '#7c3aed' },
-          { id: 'c_child', title: '동화 숲속 친구', kdcText: '813.8', kdcVal: 813.8, author: '조24ㄷ', vol: 0, copy: 0, loc: '아', group: 800, color: '#f59e0b' }
+          pickRandom(pool300),
+          pickRandom(pool800Top),
+          { id: 'c_8137v1', title: `${serTitle} 1`, kdcText: '813.7', kdcVal: 813.7, author: serAuth, vol: 1, copy: 1, loc: '', group: 800, color: '#16a34a' },
+          { id: 'c_8137v2', title: `${serTitle} 2`, kdcText: '813.7', kdcVal: 813.7, author: serAuth, vol: 2, copy: 1, loc: '', group: 800, color: '#15803d' },
+          { ...generateBookMeta(800, '813.8', null, '햇살 교실'), id: 'c_8138', color: '#7c3aed' },
+          pickRandom(poolChild)
         ].sort(() => Math.random() - 0.5);
         state.kdcState = {
           taskId,
@@ -4561,7 +4862,7 @@
       if (b.vol) vcParts.push(`v.${b.vol}`);
       if (b.year) vcParts.push(`${b.year}`);
       if (b.copy && b.copy > 1) vcParts.push(`c.${b.copy}`);
-      else if (b.copy === 1 && state.taskId === 'kdc_6' && b.vol === 2) vcParts.push('c.1');
+      else if (b.showCopyOne || (b.copy === 1 && state.taskId === 'kdc_6' && b.vol === 2)) vcParts.push('c.1');
       return `
         <div class="kdc-book-card ${selected ? 'selected' : ''} ${fixed ? 'fixed' : ''} ${misplaced ? 'misshelved-pick' : ''}"
              data-book-id="${b.id}" ${draggable && !fixed ? 'data-kdc-drag="1"' : ''}
@@ -4662,6 +4963,49 @@
       if (!ws || !ks) return;
       let bodyHtml = '';
 
+      const renderCountGroupHtml = (taskId, currentCount) => {
+        const opts = CARD_COUNT_OPTIONS[taskId];
+        if (!opts) return '';
+        return `
+          <div class="kdc-count-group" role="group" aria-label="카드 수 선택">
+            <span class="kdc-count-label">카드 수</span>
+            ${opts.map((n) => `<button type="button" class="kdc-count-btn ${currentCount === n ? 'active' : ''}" data-kdc-count="${n}">${n}개</button>`).join('')}
+          </div>
+        `;
+      };
+
+      const renderMultiTierSlots = (list, slots, wrongSlots, selectedId, renderItemFn, colsPerRow = 4, isPrep = true) => {
+        const rows = [];
+        for (let start = 0; start < slots.length; start += colsPerRow) {
+          rows.push({ start, end: Math.min(start + colsPerRow, slots.length) });
+        }
+        return `
+          <div class="kdc-shelves-area">
+            ${rows.map((r, rIdx) => `
+              <div class="kdc-shelf-unit">
+                <div class="kdc-shelf-header">
+                  <span class="kdc-shelf-plate" style="background:${rIdx % 2 === 0 ? '#1e3a8a' : '#0f766e'}">${rIdx === 0 ? '⬆️' : '⬇️'} ${rIdx + 1}단 (${r.start + 1}번 → ${r.end}번 왼쪽에서 오른쪽)</span>
+                </div>
+                <div class="kdc-shelf-row">
+                  ${slots.slice(r.start, r.end).map((itemId, localIdx) => {
+                    const sIdx = r.start + localIdx;
+                    const placed = itemId ? list.find((it) => it.id === itemId) : null;
+                    const isWrong = wrongSlots.includes(sIdx);
+                    return `
+                      <div class="kdc-slot ${placed ? 'filled' : ''} ${isWrong ? 'wrong-slot' : ''}" data-kdc-slot="${sIdx}" role="button" tabindex="0">
+                        ${placed
+                          ? renderItemFn(placed)
+                          : `<span class="kdc-slot-num">${sIdx + 1}번 자리</span><span style="font-size:11.5px;font-weight:800">${isPrep ? '여기에 놓기' : '여기에 꽂기'}</span>`}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      };
+
       if (state.taskId === 'prep_jamo' || state.taskId === 'prep_syllable' || state.taskId === 'prep_decimal' || state.taskId === 'prep_calllist') {
         const list = state.taskId === 'prep_calllist' ? ks.books : ks.items;
         const placedIds = new Set(ks.slots.filter(Boolean));
@@ -4675,8 +5019,11 @@
         else courses = PREP_CALLLIST_COURSES;
 
         const courseTabsHtml = `
-          <div class="kdc-course-tabs">
-            ${courses.map((c) => `<button type="button" class="kdc-course-btn ${ks.course === c.id ? 'active' : ''}" data-prep-course="${c.id}">${c.label}</button>`).join('')}
+          <div class="kdc-controls-row">
+            <div class="kdc-course-tabs">
+              ${courses.map((c) => `<button type="button" class="kdc-course-btn ${ks.course === c.id ? 'active' : ''}" data-prep-course="${c.id}">${c.label}</button>`).join('')}
+            </div>
+            ${renderCountGroupHtml(state.taskId, ks.slots.length)}
           </div>
         `;
 
@@ -4712,56 +5059,49 @@
           `;
         }
 
-        const renderSlotRow = (startIdx, endIdx, labelPrefix = '') => `
-          <div class="kdc-shelf-row">
-            ${ks.slots.slice(startIdx, endIdx).map((itemId, localIdx) => {
-              const sIdx = startIdx + localIdx;
-              const placed = itemId ? list.find((it) => it.id === itemId) : null;
-              const isWrong = ks.wrongSlots.includes(sIdx);
-              return `
-                <div class="kdc-slot ${placed ? 'filled' : ''} ${isWrong ? 'wrong-slot' : ''}" data-kdc-slot="${sIdx}" role="button" tabindex="0">
-                  ${placed
-                    ? renderPrepTileHtml(placed, { selected: ks.selectedBookId === placed.id, showDecomp: ks.showDecomp !== false })
-                    : `<span class="kdc-slot-num">${labelPrefix}${sIdx + 1}번 자리</span><span style="font-size:12px;font-weight:800">여기에 놓기</span>`}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-
-        const isTwoTier = state.taskId === 'prep_calllist' && ks.slots.length === 8;
+        const isMultiTier = ks.slots.length >= 8;
+        const colsPerRow = ks.slots.length === 14 ? 7 : (ks.slots.length === 12 ? 6 : (ks.slots.length === 10 ? 5 : 4));
         const shelfTitle = state.taskId === 'prep_jamo'
-          ? '🔤 가나다 자모 정렬판 (왼쪽 → 오른쪽)'
+          ? `🔤 가나다 자모 정렬판 (${ks.slots.length}개)`
           : (state.taskId === 'prep_syllable'
-            ? '🧩 초성·중성·종성 정렬판 (왼쪽 → 오른쪽)'
+            ? `🧩 초성·중성·종성 정렬판 (${ks.slots.length}개)`
             : (state.taskId === 'prep_decimal'
-              ? '🔢 소수점 숫자 정렬판 (작은 수 → 큰 수)'
-              : (isTwoTier ? '🗂️ 2단 청구기호 나열 서가 (1단 위칸 1~4 → 2단 아래칸 5~8)' : '🗂️ 청구기호 라벨 나열판 (1번 → 6번)')));
+              ? `🔢 소수점 숫자 정렬판 (${ks.slots.length}개)`
+              : `🗂️ 청구기호 라벨 나열판 (${ks.slots.length}개)`));
+
+        const slotsBoardHtml = isMultiTier
+          ? renderMultiTierSlots(
+              list, ks.slots, ks.wrongSlots, ks.selectedBookId,
+              (placed) => renderPrepTileHtml(placed, { selected: ks.selectedBookId === placed.id, showDecomp: ks.showDecomp !== false }),
+              colsPerRow, true
+            )
+          : `
+            <div class="kdc-shelf-unit">
+              <div class="kdc-shelf-header">
+                <span class="kdc-shelf-plate">${shelfTitle}</span>
+                <span style="font-size:12px;font-weight:800;color:#fef3c7">1번(왼쪽)부터 차례대로 놓아 주세요 →</span>
+              </div>
+              <div class="kdc-shelf-row">
+                ${ks.slots.map((itemId, sIdx) => {
+                  const placed = itemId ? list.find((it) => it.id === itemId) : null;
+                  const isWrong = ks.wrongSlots.includes(sIdx);
+                  return `
+                    <div class="kdc-slot ${placed ? 'filled' : ''} ${isWrong ? 'wrong-slot' : ''}" data-kdc-slot="${sIdx}" role="button" tabindex="0">
+                      ${placed
+                        ? renderPrepTileHtml(placed, { selected: ks.selectedBookId === placed.id, showDecomp: ks.showDecomp !== false })
+                        : `<span class="kdc-slot-num">${sIdx + 1}번 자리</span><span style="font-size:12px;font-weight:800">여기에 놓기</span>`}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
 
         bodyHtml = `
-          <div class="kdc-main-board">
+          <div class="kdc-main-board ${ks.slots.length >= 8 ? 'is-dense' : ''}">
             ${courseTabsHtml}
             ${helperHtml}
-            ${isTwoTier ? `
-              <div class="kdc-shelves-area">
-                <div class="kdc-shelf-unit">
-                  <div class="kdc-shelf-header"><span class="kdc-shelf-plate">⬆️ 1단 (위칸: 1번 → 4번 왼쪽에서 오른쪽)</span></div>
-                  ${renderSlotRow(0, 4)}
-                </div>
-                <div class="kdc-shelf-unit">
-                  <div class="kdc-shelf-header"><span class="kdc-shelf-plate" style="background:#0f766e">⬇️ 2단 (아래칸: 5번 → 8번 이어서!)</span></div>
-                  ${renderSlotRow(4, 8)}
-                </div>
-              </div>
-            ` : `
-              <div class="kdc-shelf-unit">
-                <div class="kdc-shelf-header">
-                  <span class="kdc-shelf-plate">${shelfTitle}</span>
-                  <span style="font-size:12px;font-weight:800;color:#fef3c7">1번(왼쪽)부터 차례대로 놓아 주세요 →</span>
-                </div>
-                ${renderSlotRow(0, ks.slots.length)}
-              </div>
-            `}
+            ${slotsBoardHtml}
             <div class="kdc-cart-tray">
               <div class="kdc-cart-title">
                 <span>📦 대기 중인 카드 (${trayItems.length}개 남음)</span>
@@ -4899,9 +5239,13 @@
           ? '🔢 3자리 정수 서가 (작은 숫자 → 큰 숫자 순서)'
           : (state.taskId === 'kdc_4' ? '🔬 소수점 비교 서가 (작은 숫자 → 큰 숫자 순서)' : '🔤 도서기호(저자·저작기호) 가나다순 서가 (ㄱ → ㅎ)');
 
-        bodyHtml = `
-          <div class="kdc-main-board">
-            ${helperHtml}
+        const kdcSlotsHtml = ks.slots.length >= 8
+          ? renderMultiTierSlots(
+              ks.books, ks.slots, ks.wrongSlots, ks.selectedBookId,
+              (placedBook) => renderKdcBookCardHtml(placedBook, { selected: ks.selectedBookId === placedBook.id, hideAuthor: state.taskId !== 'kdc_5' }),
+              4, false
+            )
+          : `
             <div class="kdc-shelf-unit">
               <div class="kdc-shelf-header">
                 <span class="kdc-shelf-plate">${shelfTitle}</span>
@@ -4921,6 +5265,15 @@
                 }).join('')}
               </div>
             </div>
+          `;
+
+        bodyHtml = `
+          <div class="kdc-main-board ${ks.slots.length >= 8 ? 'is-dense' : ''}">
+            <div class="kdc-controls-row">
+              ${renderCountGroupHtml(state.taskId, ks.slots.length)}
+            </div>
+            ${helperHtml}
+            ${kdcSlotsHtml}
             <div class="kdc-cart-tray">
               <div class="kdc-cart-title">
                 <span>📚 대기 중인 책 (${trayBooks.length}권 남음)</span>
@@ -5399,6 +5752,22 @@
         btn.addEventListener('click', () => {
           sndClick();
           ks.course = btn.dataset.prepCourse;
+          if (state.taskId === 'prep_jamo' && ks.course === 'all14') ks.cardCount = 14;
+          else if (state.taskId === 'prep_jamo' && ks.cardCount === 14) ks.cardCount = 6;
+          initKdcRound(state.taskId);
+          renderUI();
+        });
+      });
+
+      ws.querySelectorAll('[data-kdc-count]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sndClick();
+          const n = Number(btn.dataset.kdcCount);
+          ks.cardCount = n;
+          if (state.taskId === 'prep_jamo') {
+            if (n === 14 && ks.course !== 'all14') ks.course = 'basic';
+            if (n < 14 && ks.course === 'all14') ks.course = 'basic';
+          }
           initKdcRound(state.taskId);
           renderUI();
         });
