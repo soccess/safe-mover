@@ -1,11 +1,11 @@
 "use strict";
 
 /* ============================================================
-   수빛 항구 — AAA 시네마틱 프로시저럴 오디오 엔진
-   - WebAudio 마스터 버스 + 컴프레서 + 리버브(임펄스 합성)
-   - 파도 앰비언스 + 4코드 하프시/뮤직박스 BGM 스케줄러
-   - 레이어드 SFX(팝·정답 아르페지오·별빛·승리 팡파레)
-   - TTS 음성 안내 + 음악 더킹(말하는 동안 BGM 자동 감소)
+   수빛 항구 — 코스믹 AAA 프로시저럴 오디오 엔진
+   - WebAudio 마스터 버스 + 컴프레서 + 합성 컨볼루션 리버브(2.8초)
+   - 디튠 슈퍼패드 + 크리스탈 하프 + 마림바 리듬 + 적응형 다이나믹 레이어
+   - 스튜디오 폴리 SFX (count 음계 카운팅 · pour · scaleTilt · balance · weld · clam · firework)
+   - TTS 음성 안내 + 자동 BGM 더킹
    ============================================================ */
 window.HarborAudio = (() => {
   let ctx = null;
@@ -16,18 +16,17 @@ window.HarborAudio = (() => {
   let reverb = null;
   let noiseBuf = null;
 
-  const state = { music: true, sfx: true, voice: true, calm: false, slow: false };
+  const state = { music: true, sfx: true, voice: true, calm: false, slow: false, intensity: 0.4 };
   let unlocked = false;
   let userUnlocked = false;
   let schedulerId = null;
   let nextStepTime = 0;
   let step = 0;
-  let bar = 0;
   let lastSpokenAt = 0;
   let duckTimer = null;
   let ambientNodes = [];
 
-  const BPM = 84;
+  const BPM = 86;
   const STEP_DUR = 60 / BPM / 2; // 8분음표
   const CHORDS = [
     { root: 130.81, notes: [261.63, 329.63, 391.99, 493.88] }, // Cmaj7
@@ -36,7 +35,7 @@ window.HarborAudio = (() => {
     { root: 98.00, notes: [196.00, 246.94, 293.66, 329.63] }   // G6
   ];
   const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
-  // 8분음표 8칸 × 4마디(코드별) 멜로디 패턴 (음계 인덱스, -1은 쉼표)
+  const COUNT_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50];
   const MELODY = [
     [0, -1, 2, 4, -1, 3, 2, -1],
     [3, -1, 2, 1, 0, -1, 2, -1],
@@ -47,11 +46,10 @@ window.HarborAudio = (() => {
     [0, 2, 3, -1, 4, -1, 2, 1],
     [2, -1, 1, 0, -1, 3, 2, -1]
   ];
-  const PENTA = [130.81, 146.83, 174.61, 196.00, 220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  function makeImpulse(seconds = 2.6, decay = 3.0) {
+  function makeImpulse(seconds = 2.8, decay = 2.9) {
     const len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -71,7 +69,7 @@ window.HarborAudio = (() => {
     let last = 0;
     for (let i = 0; i < len; i++) {
       const white = Math.random() * 2 - 1;
-      last = last * 0.72 + white * 0.28; // 살짝 부드러운 파도 소리
+      last = last * 0.72 + white * 0.28;
       d[i] = last;
     }
     return buf;
@@ -87,7 +85,7 @@ window.HarborAudio = (() => {
     try {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.9;
+      master.gain.value = 0.92;
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14;
       comp.knee.value = 18;
@@ -100,28 +98,28 @@ window.HarborAudio = (() => {
       reverb = ctx.createConvolver();
       reverb.buffer = makeImpulse();
       const wet = ctx.createGain();
-      wet.gain.value = 0.32;
+      wet.gain.value = 0.34;
       reverb.connect(wet);
       wet.connect(master);
 
       musicBus = ctx.createGain();
-      musicBus.gain.value = 0.62;
+      musicBus.gain.value = 0.6;
       musicBus.connect(master);
       const musicWet = ctx.createGain();
-      musicWet.gain.value = 0.42;
+      musicWet.gain.value = 0.44;
       musicBus.connect(musicWet);
       musicWet.connect(reverb);
 
       sfxBus = ctx.createGain();
-      sfxBus.gain.value = 0.82;
+      sfxBus.gain.value = 0.84;
       sfxBus.connect(master);
       const sfxWet = ctx.createGain();
-      sfxWet.gain.value = 0.26;
+      sfxWet.gain.value = 0.28;
       sfxBus.connect(sfxWet);
       sfxWet.connect(reverb);
 
       ambBus = ctx.createGain();
-      ambBus.gain.value = state.calm ? 0.16 : 0.3;
+      ambBus.gain.value = state.calm ? 0.15 : 0.28;
       ambBus.connect(master);
 
       noiseBuf = makeNoise();
@@ -139,7 +137,6 @@ window.HarborAudio = (() => {
   function startAmbience() {
     if (!ctx || ambientNodes.length) return;
     try {
-      // 파도: 저역 통과 노이즈 + 느린 LFO 스웰
       const src = ctx.createBufferSource();
       src.buffer = noiseBuf;
       src.loop = true;
@@ -151,12 +148,12 @@ window.HarborAudio = (() => {
       hp.type = "highpass";
       hp.frequency.value = 90;
       const swell = ctx.createGain();
-      swell.gain.value = 0.55;
+      swell.gain.value = 0.52;
       const lfo = ctx.createOscillator();
       lfo.type = "sine";
       lfo.frequency.value = 0.11;
       const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 0.28;
+      lfoGain.gain.value = 0.26;
       lfo.connect(lfoGain);
       lfoGain.connect(swell.gain);
       src.connect(hp);
@@ -166,7 +163,6 @@ window.HarborAudio = (() => {
       src.start();
       lfo.start();
 
-      // 먼 바람/하늘 공기 레이어
       const air = ctx.createBufferSource();
       air.buffer = noiseBuf;
       air.loop = true;
@@ -176,7 +172,7 @@ window.HarborAudio = (() => {
       bp.frequency.value = 1400;
       bp.Q.value = 0.4;
       const airGain = ctx.createGain();
-      airGain.gain.value = 0.085;
+      airGain.gain.value = 0.08;
       air.connect(bp);
       bp.connect(airGain);
       airGain.connect(ambBus);
@@ -190,13 +186,14 @@ window.HarborAudio = (() => {
     if (!ctx) return;
     const {
       freq = 440, type = "sine", dur = 0.2, vol = 0.1, attack = 0.008,
-      delay = 0, slideTo = null, dest = sfxBus, pan = 0, filter = null
+      delay = 0, slideTo = null, dest = sfxBus, pan = 0, filter = null, detune = 0
     } = opts;
     const t0 = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
+    if (detune) osc.detune.setValueAtTime(detune, t0);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
     if (pan && ctx.createStereoPanner) {
       const p = ctx.createStereoPanner();
@@ -248,8 +245,8 @@ window.HarborAudio = (() => {
   }
 
   function bell(freq, delay = 0, vol = 0.06, dur = 1.1, pan = 0, dest = musicBus) {
-    tone({ freq, type: "sine", dur, vol, attack: 0.01, delay, dest, pan });
-    tone({ freq: freq * 2, type: "triangle", dur: dur * 0.55, vol: vol * 0.22, attack: 0.006, delay, dest, pan });
+    tone({ freq, type: "sine", dur, vol, attack: 0.009, delay, dest, pan });
+    tone({ freq: freq * 2, type: "triangle", dur: dur * 0.55, vol: vol * 0.22, attack: 0.005, delay, dest, pan });
     tone({ freq: freq * 3.01, type: "sine", dur: dur * 0.3, vol: vol * 0.09, attack: 0.004, delay, dest, pan });
   }
 
@@ -260,50 +257,54 @@ window.HarborAudio = (() => {
     const pos = s % 8;
     const melodyBar = Math.floor(s / 8) % MELODY.length;
     const delay = Math.max(0, time - ctx.currentTime);
+    const activeBoost = state.calm ? 0.65 : 0.8 + state.intensity * 0.45;
 
     if (pos === 0) {
-      // 패드 코드 (다음 마디까지 길게)
+      // 아날로그 디튠 슈퍼패드
       chord.notes.forEach((f, i) => {
+        const pan = (i - 1.5) * 0.28;
+        const vol = (state.calm ? 0.028 : 0.04) * activeBoost;
         tone({
           freq: f, type: i % 2 ? "triangle" : "sine",
-          dur: STEP_DUR * 8 * 0.98, vol: state.calm ? 0.032 : 0.045,
-          attack: 0.85, delay: delay + i * 0.015, dest: musicBus, pan: (i - 1.5) * 0.28,
-          filter: { type: "lowpass", freq: 1500, q: 0.5 }
+          dur: STEP_DUR * 8 * 0.98, vol, attack: 0.85, delay: delay + i * 0.014, dest: musicBus, pan,
+          detune: i % 2 ? 6 : -6, filter: { type: "lowpass", freq: 1450 + state.intensity * 450, q: 0.5 }
         });
       });
-      // 베이스
-      tone({ freq: chord.root, type: "triangle", dur: STEP_DUR * 3.2, vol: 0.075, attack: 0.04, delay, dest: musicBus });
-      tone({ freq: chord.root * 2, type: "sine", dur: STEP_DUR * 2.0, vol: 0.032, attack: 0.05, delay: delay + STEP_DUR * 4, dest: musicBus });
+      tone({ freq: chord.root, type: "triangle", dur: STEP_DUR * 3.2, vol: 0.072, attack: 0.04, delay, dest: musicBus });
+      tone({ freq: chord.root * 2, type: "sine", dur: STEP_DUR * 2.0, vol: 0.03, attack: 0.05, delay: delay + STEP_DUR * 4, dest: musicBus });
     }
     if (pos === 4) {
-      tone({ freq: chord.root * 1.5, type: "triangle", dur: STEP_DUR * 1.8, vol: 0.042, attack: 0.05, delay, dest: musicBus });
+      tone({ freq: chord.root * 1.5, type: "triangle", dur: STEP_DUR * 1.8, vol: 0.04, attack: 0.05, delay, dest: musicBus });
     }
 
-    // 뮤직박스 멜로디
+    // 크리스탈 하프 멜로디
     const deg = MELODY[melodyBar][pos];
     if (deg >= 0) {
-      const skip = (state.calm && pos % 2 === 1) || (!state.calm && Math.random() < 0.08);
+      const skip = (state.calm && pos % 2 === 1) || (!state.calm && Math.random() < 0.07);
       if (!skip) {
         const scaled = Math.round(deg / 5 * (SCALE.length - 1));
         const freq = SCALE[clamp(scaled, 0, SCALE.length - 1)];
-        bell(freq, delay, state.calm ? 0.036 : 0.048, 0.95, ((pos % 4) - 1.5) * 0.22);
+        bell(freq, delay, (state.calm ? 0.034 : 0.046) * activeBoost, 0.95, ((pos % 4) - 1.5) * 0.24);
       }
     }
 
-    // 가벼운 셰이커 / 우드블록 (저자극 모드에서는 끔)
+    // 퍼커션 & 아르페지오 레이어 (플레이 중 강도 연동)
     if (!state.calm) {
       if (pos % 2 === 1) {
-        noise({ dur: 0.045, vol: 0.016, delay, type: "highpass", freq: 5200, q: 0.6, dest: musicBus });
+        noise({ dur: 0.042, vol: 0.014 * activeBoost, delay, type: "highpass", freq: 5200, q: 0.6, dest: musicBus });
       }
       if (pos === 2 || pos === 6) {
-        tone({ freq: 880 + (pos === 6 ? 80 : 0), type: "sine", dur: 0.05, vol: 0.018, delay, dest: musicBus });
+        tone({ freq: 860 + (pos === 6 ? 80 : 0), type: "sine", dur: 0.05, vol: 0.016 * activeBoost, delay, dest: musicBus });
+      }
+      if (state.intensity > 0.6 && (pos === 1 || pos === 5)) {
+        const harpNote = chord.notes[(pos + chordIdx) % chord.notes.length] * 2;
+        bell(harpNote, delay, 0.018, 0.5, pos === 1 ? -0.35 : 0.35);
       }
     }
 
-    // 가끔 반짝이는 아르페지오 장식
-    if ((s === 29 || s === 61) && !state.calm) {
+    if ((s % 64 === 29 || s % 64 === 61) && !state.calm) {
       [0, 2, 4, 5].forEach((d, i) => {
-        tone({ freq: SCALE[d] * 2, type: "sine", dur: 0.6, vol: 0.018, delay: delay + i * 0.09, dest: musicBus, pan: 0.3 });
+        tone({ freq: SCALE[d] * 2, type: "sine", dur: 0.6, vol: 0.018, delay: delay + i * 0.085, dest: musicBus, pan: 0.3 });
       });
     }
   }
@@ -335,22 +336,35 @@ window.HarborAudio = (() => {
 
   /* ---------- SFX ---------- */
   function play(name, opts = {}) {
-    if (!state.sfx) return;
-    if (!ctx) return;
-    const combo = clamp(Number(opts.combo) || 1, 1, 6);
+    if (!state.sfx || !ctx) return;
+    const combo = clamp(Number(opts.combo) || 1, 1, 8);
     const pitch = 1 + (combo - 1) * 0.045;
     switch (name) {
       case "click":
-        tone({ freq: 620, slideTo: 780, type: "triangle", dur: 0.055, vol: 0.06 });
+        tone({ freq: 640, slideTo: 820, type: "triangle", dur: 0.055, vol: 0.06 });
         break;
       case "hover":
         tone({ freq: 880, type: "sine", dur: 0.035, vol: 0.025 });
         break;
+      case "grab":
+        tone({ freq: 420, slideTo: 660, type: "sine", dur: 0.075, vol: 0.08 });
+        break;
       case "pop":
       case "place":
-        tone({ freq: 380 * pitch, slideTo: 760 * pitch, type: "sine", dur: 0.1, vol: 0.13 });
-        tone({ freq: 950 * pitch, type: "triangle", dur: 0.07, vol: 0.05, delay: 0.025 });
+        tone({ freq: 390 * pitch, slideTo: 780 * pitch, type: "sine", dur: 0.1, vol: 0.13 });
+        tone({ freq: 960 * pitch, type: "triangle", dur: 0.07, vol: 0.05, delay: 0.025 });
         break;
+      case "count": {
+        const idx = clamp((Number(opts.step) || 1) - 1, 0, COUNT_NOTES.length - 1);
+        const f = COUNT_NOTES[idx];
+        bell(f, 0, 0.085, 0.42, 0, sfxBus);
+        break;
+      }
+      case "note": {
+        const idx = clamp(Number(opts.idx) || 0, 0, SCALE.length - 1);
+        bell(SCALE[idx], 0, 0.09, 0.52, (idx - 2.5) * 0.14, sfxBus);
+        break;
+      }
       case "remove":
         tone({ freq: 620, slideTo: 300, type: "sine", dur: 0.1, vol: 0.09 });
         break;
@@ -358,9 +372,30 @@ window.HarborAudio = (() => {
         tone({ freq: 300, slideTo: 170, type: "sine", dur: 0.12, vol: 0.11 });
         noise({ dur: 0.06, vol: 0.04, freq: 900 });
         break;
+      case "clamOpen":
+        [523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * 0.045, 0.055, 0.45, (i - 1) * 0.2, sfxBus));
+        break;
+      case "clamClose":
       case "peek":
-        noise({ dur: 0.22, vol: 0.05, freq: 700, to: 2400, q: 0.9 });
-        tone({ freq: 520, slideTo: 900, type: "sine", dur: 0.16, vol: 0.05 });
+        noise({ dur: 0.22, vol: 0.05, freq: 720, to: 2400, q: 0.9 });
+        tone({ freq: 520, slideTo: 920, type: "sine", dur: 0.16, vol: 0.05 });
+        break;
+      case "pour":
+        noise({ dur: 0.45, vol: 0.065, freq: 650, to: 1950, q: 1.6 });
+        tone({ freq: 320, slideTo: 640, type: "sine", dur: 0.42, vol: 0.06 });
+        break;
+      case "scaleTilt":
+        tone({ freq: 240, slideTo: 180, type: "triangle", dur: 0.16, vol: 0.09 });
+        tone({ freq: 360, slideTo: 310, type: "sine", dur: 0.14, vol: 0.05, delay: 0.04 });
+        break;
+      case "balance":
+        bell(659.25, 0, 0.08, 0.55, -0.2, sfxBus);
+        bell(987.77, 0.06, 0.085, 0.7, 0.2, sfxBus);
+        break;
+      case "weld":
+        tone({ freq: 440, slideTo: 1180, type: "triangle", dur: 0.14, vol: 0.085 });
+        bell(1046.5, 0.06, 0.07, 0.5, 0, sfxBus);
+        noise({ dur: 0.14, vol: 0.04, freq: 3200, to: 6500 });
         break;
       case "flip":
         tone({ freq: 700, slideTo: 1100, type: "triangle", dur: 0.07, vol: 0.06 });
@@ -368,20 +403,27 @@ window.HarborAudio = (() => {
       case "tick":
         tone({ freq: 1200, type: "sine", dur: 0.03, vol: 0.035 });
         break;
+      case "combo":
+        [523.25, 659.25, 783.99].forEach((f, i) => bell(f * pitch, i * 0.04, 0.07, 0.45, 0, sfxBus));
+        break;
       case "correct":
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          const ff = f * pitch;
-          bell(ff, i * 0.065, 0.085, 0.5, 0, sfxBus);
+          bell(f * pitch, i * 0.06, 0.09, 0.55, (i - 1.5) * 0.12, sfxBus);
         });
-        noise({ dur: 0.28, vol: 0.03, freq: 4200, to: 7500, q: 0.8, delay: 0.06 });
+        noise({ dur: 0.3, vol: 0.035, freq: 4200, to: 7800, q: 0.8, delay: 0.06 });
         break;
       case "wrong":
-        tone({ freq: 330, type: "triangle", dur: 0.16, vol: 0.075, slideTo: 294 });
-        tone({ freq: 262, type: "sine", dur: 0.22, vol: 0.065, delay: 0.13, slideTo: 220 });
+        tone({ freq: 320, type: "triangle", dur: 0.16, vol: 0.072, slideTo: 280 });
+        tone({ freq: 248, type: "sine", dur: 0.22, vol: 0.06, delay: 0.12, slideTo: 215 });
         break;
       case "star":
         bell(1046.5, 0, 0.07, 0.7, 0, sfxBus);
         bell(1318.5, 0.08, 0.055, 0.8, 0, sfxBus);
+        break;
+      case "firework":
+        tone({ freq: 380, slideTo: 1280, type: "sine", dur: 0.28, vol: 0.045 });
+        noise({ dur: 0.36, vol: 0.05, freq: 2400, to: 7600, q: 0.7, delay: 0.25 });
+        bell(1318.5, 0.26, 0.06, 0.6, 0, sfxBus);
         break;
       case "levelUp":
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
@@ -391,13 +433,13 @@ window.HarborAudio = (() => {
         break;
       case "win":
         [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
-          bell(f, i * 0.11, 0.085, 0.85, (i - 2.5) * 0.13, sfxBus);
+          bell(f, i * 0.1, 0.09, 0.9, (i - 2.5) * 0.14, sfxBus);
         });
         [261.63, 329.63, 391.99, 523.25].forEach((f, i) => {
-          tone({ freq: f, type: "triangle", dur: 1.5, vol: 0.045, attack: 0.05, delay: 0.66, dest: sfxBus, pan: (i - 1.5) * 0.25 });
+          tone({ freq: f, type: "triangle", dur: 1.6, vol: 0.048, attack: 0.05, delay: 0.64, dest: sfxBus, pan: (i - 1.5) * 0.25 });
         });
-        noise({ dur: 0.7, vol: 0.05, freq: 2500, to: 9000, q: 0.6, delay: 0.55 });
-        bell(2093, 0.72, 0.05, 1.3, 0, sfxBus);
+        noise({ dur: 0.75, vol: 0.055, freq: 2500, to: 9200, q: 0.6, delay: 0.55 });
+        bell(2093, 0.7, 0.055, 1.35, 0, sfxBus);
         break;
       case "whoosh":
         noise({ dur: 0.32, vol: 0.055, freq: 400, to: 1800, q: 0.7 });
@@ -417,10 +459,10 @@ window.HarborAudio = (() => {
 
   function duckMusic(ms) {
     if (!ctx || !musicBus) return;
-    const base = 0.62;
+    const base = 0.6;
     const now = ctx.currentTime;
     musicBus.gain.cancelScheduledValues(now);
-    musicBus.gain.setTargetAtTime(base * 0.42, now, 0.08);
+    musicBus.gain.setTargetAtTime(base * 0.4, now, 0.08);
     if (duckTimer) clearTimeout(duckTimer);
     duckTimer = setTimeout(() => {
       if (!ctx || !musicBus) return;
@@ -487,9 +529,10 @@ window.HarborAudio = (() => {
   }
   function setCalm(v) {
     state.calm = Boolean(v);
-    if (ctx && ambBus) ambBus.gain.setTargetAtTime(state.calm ? 0.15 : 0.3, ctx.currentTime, 0.4);
+    if (ctx && ambBus) ambBus.gain.setTargetAtTime(state.calm ? 0.14 : 0.28, ctx.currentTime, 0.4);
   }
   function setSlow(v) { state.slow = Boolean(v); }
+  function setIntensity(v) { state.intensity = clamp(Number(v) || 0.4, 0.2, 1); }
   function getState() { return { ...state, unlocked }; }
 
   document.addEventListener("visibilitychange", () => {
@@ -502,6 +545,6 @@ window.HarborAudio = (() => {
 
   return {
     unlock, init, play, speak, stopSpeak,
-    setMusic, setSfx, setVoice, setCalm, setSlow, getState
+    setMusic, setSfx, setVoice, setCalm, setSlow, setIntensity, getState
   };
 })();

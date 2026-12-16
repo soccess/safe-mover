@@ -19,9 +19,9 @@
       desc: "점이 번쩍 나타났다가 조개 속으로 사라져요! 보자마자 몇 개인지 알아맞혀요.",
       skill: "1:1 대응 · 수량과 숫자 연결 · 빠른 수 인식(Subitizing)",
       levels: [
-        { no: 1, name: "1~5 빠르게", hint: "주사위 점 무늬를 보고 1~5를 알아맞혀요" },
-        { no: 2, name: "1~10 십칸판", hint: "십칸판에 놓인 점을 세어 10까지 알아맞혀요" },
-        { no: 3, name: "1~12 흩어진 점", hint: "흩어지거나 10을 넘는 점도 빠르게!" }
+        { no: 1, name: "1~5 빠르게", hint: "주사위·쌍 무늬를 보고 1~5를 한눈에 맞혀요" },
+        { no: 2, name: "1~10 (5+n) 십칸판", hint: "노란 5칸과 파란 칸으로 10까지 빠르게!" },
+        { no: 3, name: "6~12 묶음 수", hint: "5묶음·10묶음으로 12까지 한눈에 알아봐요" }
       ]
     },
     {
@@ -31,9 +31,9 @@
       desc: "진주를 두 접시에 나누어 담으며 전체와 부분의 관계를 손으로 익혀요.",
       skill: "수 분해(Number Bonds) · 10의 친구 · 부분과 전체",
       levels: [
-        { no: 1, name: "5까지 나누기", hint: "진주 3~5개를 두 접시로 나누어요" },
-        { no: 2, name: "10까지 나누기", hint: "6~10, 10의 친구를 만들어요" },
-        { no: 3, name: "거꾸로 나누기", hint: "한쪽 접시가 비어 있어요! 거꾸로 놓아요" }
+        { no: 1, name: "5까지 나누기", hint: "진주 3~5개를 두 접시로 나누어 담아요" },
+        { no: 2, name: "10의 친구 나누기", hint: "6~10, 특히 10의 짝꿍을 완성해요" },
+        { no: 3, name: "거꾸로 · 자유 나누기", hint: "빈 접시 채우기와 자유 나누기에 도전해요" }
       ]
     },
     {
@@ -43,9 +43,9 @@
       desc: "산호 정원의 무늬가 어떤 순서로 반복되는지 찾아 다음 차례를 골라요.",
       skill: "반복 패턴(AB·AAB·ABB·ABC·AABB) · 규칙성 인식 · 추론",
       levels: [
-        { no: 1, name: "AB · AAB", hint: "짧은 반복 무늬를 이어요" },
-        { no: 2, name: "ABB · ABC", hint: "세 가지 무늬 규칙을 찾아요" },
-        { no: 3, name: "AABB · ABCB", hint: "조금 긴 규칙도 척척 찾아요" }
+        { no: 1, name: "AB · AAB 리듬", hint: "리듬을 들으며 짧은 반복 무늬를 이어요" },
+        { no: 2, name: "ABB · ABC 규칙", hint: "규칙 마디를 찾아 중간·끝 빈칸을 채워요" },
+        { no: 3, name: "2칸 산호 다리", hint: "AABB·ABCB 규칙과 2칸 다리를 완성해요" }
       ]
     },
     {
@@ -55,9 +55,9 @@
       desc: "크기와 방향이 달라도 같은 모양을 찾고, 조각을 합치고, 위치를 말해요.",
       skill: "도형 인식과 회전 불변 · 도형 합성 · 공간 위치어(위/아래/안/옆)",
       levels: [
-        { no: 1, name: "기본 도형 찾기", hint: "동그라미·세모·네모·긴 네모·타원" },
-        { no: 2, name: "돌리고 줄여도 같은 모양", hint: "마름모·오각형·육각형·별까지!" },
-        { no: 3, name: "조각 합치기 · 위치", hint: "조각을 붙이고 위·아래·안·옆을 찾아요" }
+        { no: 1, name: "기본 도형과 속성", hint: "동그라미·세모·네모의 변과 꼭짓점을 찾아요" },
+        { no: 2, name: "회전 불변 · 다중 캐치", hint: "돌리고 줄여도 같은 도형을 모두 잡아요" },
+        { no: 3, name: "탱그램 합체 · 드론 위치", hint: "조각을 붙이고 별빛 드론을 원하는 위치로 날려요" }
       ]
     },
     {
@@ -67,9 +67,9 @@
       desc: "리본 길이, 모래성 높이, 무게, 그릇 용량, 블록 단위를 직접 비교하고 재어요.",
       skill: "길이·높이·무게·들이 비교 · 비표준 단위 측정 · 등가 추론",
       levels: [
-        { no: 1, name: "더 길다 · 더 무겁다", hint: "길이·높이·무게·들이를 비교해요" },
-        { no: 2, name: "블록으로 재어요", hint: "단위 블록 세기와 무게 같음을 배워요" },
-        { no: 3, name: "가장 긴 것 · 등가", hint: "세 막대 비교와 무게 추론을 해요" }
+        { no: 1, name: "끝선 정렬 · 저울 · 물약", hint: "끝선을 맞추고 저울과 물약으로 직접 비교해요" },
+        { no: 2, name: "블록 다리 · 수평 천칭", hint: "블록을 직접 놓아 재고 천칭 수평을 맞춰요" },
+        { no: 3, name: "세 막대 · 등가 마스터", hint: "세 막대 비교와 심화 무게 추론에 도전해요" }
       ]
     },
     {
@@ -79,9 +79,9 @@
       desc: "그림그래프를 읽고, 생활 속 이야기를 수로 만들고, 서수도 찾아요.",
       skill: "그림그래프 해석(최대/최소/차이/합계) · 덧셈·뺄셈 문장제 · 서수",
       levels: [
-        { no: 1, name: "그래프 · 5까지 이야기", hint: "가장 많은 것과 5 이내 덧셈·뺄셈" },
-        { no: 2, name: "10까지 이야기 · 서수", hint: "차이 구하기, 10 이내 문장제, 서수" },
-        { no: 3, name: "20까지 이야기", hint: "20 이내 덧셈·뺄셈과 모르는 수 찾기" }
+        { no: 1, name: "그래프 · 5까지 이야기", hint: "그래프를 읽고 채우며 5 이내 이야기를 풀어요" },
+        { no: 2, name: "차이 비교 · 양방향 서수", hint: "차이 비교, 10 이내 이야기, 왼쪽·오른쪽 서수" },
+        { no: 3, name: "20까지 이야기 · 모르는 수", hint: "20 이내 덧셈·뺄셈과 모르는 수 추론" }
       ]
     }
   ];
@@ -166,6 +166,7 @@
   const playStationName = $("playStationName");
   const playLevelName = $("playLevelName");
   const playPips = $("playPips");
+  const playCombo = $("playCombo");
   const playScore = $("playScore");
   const gameBoard = $("gameBoard");
   const feedbackLine = $("feedbackLine");
@@ -304,6 +305,9 @@
     if (hudStars) hudStars.textContent = String(total);
     if (hubStarsBig) hubStarsBig.textContent = String(total);
     if (lanternFill) lanternFill.style.width = Math.round((total / MAX_STARS) * 100) + "%";
+    if (window.HarborScene && typeof window.HarborScene.setProgress === "function") {
+      window.HarborScene.setProgress(total, MAX_STARS);
+    }
     if (lanternLabel) {
       lanternLabel.textContent = total >= MAX_STARS ? "등대가 환하게 빛나요!" : total >= 27 ? "항구가 반짝반짝 밝아졌어요" : total >= 9 ? "등대 불빛이 자라고 있어요" : "별빛을 모아 등대를 밝혀요";
     }
@@ -401,6 +405,14 @@
     playLevelName.textContent = `${play.level}단계 · ${play.levelInfo.name}`;
     playScore.textContent = `${Math.min(play.idx + 1, play.qs.length)}/${play.qs.length}`;
     speechCard.style.setProperty("--accent", st.accent);
+    if (playCombo) {
+      if (play.combo >= 2) {
+        playCombo.hidden = false;
+        playCombo.textContent = `🔥 x${play.combo}`;
+      } else {
+        playCombo.hidden = true;
+      }
+    }
   }
 
   function renderPips() {
@@ -429,6 +441,9 @@
     hubScreen.hidden = true;
     playScreen.hidden = false;
     playScreen.scrollTop = 0;
+    if (window.HarborAudio && typeof window.HarborAudio.setIntensity === "function") {
+      window.HarborAudio.setIntensity(0.72);
+    }
     sfx("whoosh");
     renderQuestion();
   }
@@ -485,23 +500,30 @@
       play.combo++;
       if (el) el.classList.add("correct");
       sfx("correct", { combo: play.combo });
+      if (window.HarborAudio && typeof window.HarborAudio.setIntensity === "function") {
+        window.HarborAudio.setIntensity(Math.min(1, 0.65 + play.combo * 0.08));
+      }
       if (window.HarborScene) {
         window.HarborScene.burstAt(el || gameBoard, {
           colors: play.station.colors,
-          count: 18 + Math.min(16, play.combo * 4),
-          ringR: 86,
-          size: 6.5,
-          speed: 300
+          count: 20 + Math.min(20, play.combo * 5),
+          ringR: 92,
+          size: 7,
+          speed: 320
         });
         if (play.combo >= 2) {
           const r = (el || gameBoard).getBoundingClientRect();
-          window.HarborScene.popup(r.left + r.width / 2, r.top - 4, "콤보 x" + play.combo + "!", "#ffe08a", 25);
+          window.HarborScene.popup(r.left + r.width / 2, r.top - 4, "콤보 x" + play.combo + "!", "#ffe08a", 26);
+          if (play.combo >= 3 && typeof window.HarborScene.rocket === "function") {
+            window.HarborScene.rocket(r.left + r.width / 2, Math.max(120, r.top - 80), play.station.accent);
+          }
         }
       }
       setMascot("happy");
       updateMascot(heroMascot, "happy");
       const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
       setFeedback(praise, "good");
+      updatePlayHeader();
       renderPips();
       const delay = play.station.id === "patterns" ? 1650 : 1500;
       play.timers.push(setTimeout(() => {
@@ -513,6 +535,10 @@
     } else {
       play.mistakes++;
       play.combo = 0;
+      updatePlayHeader();
+      if (window.HarborAudio && typeof window.HarborAudio.setIntensity === "function") {
+        window.HarborAudio.setIntensity(0.65);
+      }
       sfx("wrong");
       if (window.HarborScene) window.HarborScene.shake(5);
       setMascot("think");
@@ -632,6 +658,9 @@
     playScreen.hidden = true;
     hubScreen.hidden = false;
     hubScreen.scrollTop = 0;
+    if (window.HarborAudio && typeof window.HarborAudio.setIntensity === "function") {
+      window.HarborAudio.setIntensity(0.35);
+    }
     if (window.HarborScene) window.HarborScene.clearFx();
     renderHub();
   }
