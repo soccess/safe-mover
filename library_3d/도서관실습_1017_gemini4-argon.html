@@ -1013,6 +1013,103 @@
     }
     .kdc-dec-d3 { color: #7c3aed; background: #f3e8ff; border-radius: 4px; padding: 0 2px; }
     .kdc-dec-ghost { color: #94a3b8; font-weight: 700; }
+    .num-hundred { color: #2563eb; font-weight: 900; text-decoration: underline; }
+    .num-ten { color: #d97706; font-weight: 900; background: #fef3c7; border-radius: 4px; padding: 0 2px; }
+    .num-one { color: #0f766e; font-weight: 900; }
+
+    /* 도서관 약속·사서 보조 안전 상황 카드 */
+    .etq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .etq-card {
+      min-height: 108px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .etq-card:hover { transform: translateY(-2px); border-color: #60a5fa; }
+    .etq-card.explored { border-color: #22c55e; background: #f0fdf4; }
+    .etq-card.active { outline: 4px solid #facc15; outline-offset: 2px; transform: translateY(-2px); }
+    .etq-emoji { font-size: 26px; line-height: 1; }
+    .etq-card strong { font-size: 13.5px; font-weight: 900; line-height: 1.3; color: #0f172a; }
+    .etq-card p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #475569;
+    }
+    .etq-quiz-card {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 2.5px solid #93c5fd;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 0 rgba(37, 99, 235, 0.18);
+    }
+    .etq-quiz-emoji { font-size: 40px; line-height: 1; }
+    .etq-quiz-step { font-size: 12.5px; font-weight: 900; color: #1d4ed8; }
+    .etq-question { font-size: clamp(16px, 2.2vw, 21px); font-weight: 900; color: #0f172a; text-align: center; line-height: 1.45; }
+    .etq-options { display: flex; flex-direction: column; gap: 9px; width: 100%; margin-top: 4px; }
+    .etq-option-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #bfdbfe;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14.5px;
+      font-weight: 900;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 2px 0 rgba(30, 64, 175, 0.16);
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .etq-option-btn:hover { background: #eff6ff; border-color: #3b82f6; transform: translateY(-1px); }
+    .etq-option-btn.wrong-shake { background: #fef2f2; border-color: #f87171; color: #991b1b; animation: lbShake 0.32s ease; }
+    .etq-option-num {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .etq-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .etq-progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #0ea5e9); border-radius: 999px; }
 
     /* 여러 개의 청구기호 라벨 집중 나열 카드 */
     .callchip-card {
@@ -1854,6 +1951,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { setupAAARenderer, makeWoodTextures, makeTileTextures, makePrecisionMatTexture, createAmbientMotes } from '../assets/aaa_three.js';
 
     // =========================================================================
     // 1. 한국 도서 서지 데이터 & KDC 청구기호 생성기
@@ -2076,11 +2174,11 @@
         id: 'prep_jamo',
         category: 'prep',
         shortName: '기초 1 · ㄱ~ㅎ 자모',
-        name: '기초 1: 한글 자음·모음 순서 (ㄱ → ㅎ)',
+        name: '기초 1: 한글 자음·모음 순서 (ㄱ → ㅎ, ㅏ → ㅣ)',
         emoji: '🔤',
-        desc: '매번 자동 생성! 기본 자음(ㄱ~ㅎ), 쌍자음(ㄲ·ㄸ·ㅃ·ㅆ·ㅉ), 모음(ㅏ~ㅣ), 14자음 전체를 정렬해요.',
+        desc: '한글 자모 순서 영상처럼 작은 단계부터! ㄱ~ㄹ → ㅁ~ㅇ → ㅈ~ㅎ → 자음 전체 → 쌍자음 → ㅏ~ㅗ → ㅛ~ㅣ → 모음 전체 순서로 세분화해 익혀요.',
         steps: [
-          { target: 'sort_jamo', emoji: '🔤', label: '자모 순서대로 놓기', easyLabel: 'ㄱ→ㅎ 순서 놓기', prompt: '가나다 순서(ㄱ → ㅎ, ㅏ → ㅣ)대로 카드를 왼쪽 1번부터 차례대로 놓아 보세요!' }
+          { target: 'sort_jamo', emoji: '🔤', label: '자모 순서대로 놓기', easyLabel: 'ㄱ→ㅎ 순서 놓기', prompt: '한글 자모 순서(ㄱ → ㅎ, ㅏ → ㅣ)대로 카드를 왼쪽 1번부터 차례대로 놓아 보세요! 위의 순서표를 보고 하나씩 확인해요.' }
         ]
       },
       prep_syllable: {
@@ -2097,12 +2195,12 @@
       prep_decimal: {
         id: 'prep_decimal',
         category: 'prep',
-        shortName: '기초 3 · 소수점 숫자',
-        name: '기초 3: 소수점 포함 숫자 정렬',
+        shortName: '기초 3 · 100단위·소수점',
+        name: '기초 3: 100단위 숫자와 소수점 포함 숫자 정렬',
         emoji: '🔢',
-        desc: '매번 새로 생성되는 소수점 숫자(6·8·10개)의 자릿수 크기를 정밀하게 비교해 줄 세워요.',
+        desc: '100단위 배우기 영상처럼 100~400 → 500~900 → 100~900 전체 → 10·1단위 → 소수 첫째 → 둘째 → 셋째 자리 → 소수점 종합 순서로 세분화해 비교해요.',
         steps: [
-          { target: 'sort_decimal', emoji: '🔢', label: '소수점 숫자 정렬', easyLabel: '소수점 줄 세우기', prompt: '소수점 앞 정수부터 비교하고, 같으면 소수 첫째→둘째 자리 순으로 왼쪽부터 놓아요!' }
+          { target: 'sort_decimal', emoji: '🔢', label: '100단위·소수점 숫자 정렬', easyLabel: '숫자 크기 줄 세우기', prompt: '100단위(백의 자리)부터 비교하고, 정수가 같으면 소수 첫째→둘째→셋째 자리 순으로 왼쪽부터 놓아요!' }
         ]
       },
       prep_calllist: {
@@ -2194,18 +2292,31 @@
           { target: 'shelve_all', emoji: '📚', label: '실전 서가 배가 완료', easyLabel: '책 모두 꽂기', prompt: '북트럭의 책을 끌어오거나 누른 뒤, 알맞은 서가의 정확한 빈칸을 눌러 꽂아 주세요!' }
         ]
       },
+      etiquette: {
+        id: 'etiquette',
+        category: 'job',
+        name: '0. 도서관 이용 예절 & 사서 보조 안전 약속',
+        emoji: '🤝',
+        desc: '도서관 이용·예절·사서 보조 교육 영상을 바탕으로 천천히 걷기, 조용한 목소리, 회원증, 책갈피, 사서 선생님께 묻기, 북트럭 안전, 작업 보고를 상황 카드와 퀴즈로 익혀요.',
+        steps: [
+          { target: 'etq_explore', emoji: '👀', label: '도서관 약속 카드 살펴보기', easyLabel: '약속 카드 보기', prompt: '도서관 약속 카드를 하나씩 눌러 어떤 행동이 좋은지 확인해 보세요!' },
+          { target: 'etq_quiz', emoji: '🎯', label: '상황 퀴즈 풀기', easyLabel: '상황 고르기', prompt: '도서관에서 만날 수 있는 상황을 읽고 알맞은 행동을 골라 보세요!' }
+        ]
+      },
       label: {
         id: 'label',
         category: 'job',
         name: '1. 라벨·청구기호 붙이기',
         emoji: '🏷️',
-        desc: '새 책에 바코드, 청구기호 라벨, 보호필름을 순서대로 붙여 북트럭에 올려요.',
+        desc: '새 책의 상태(찢어짐·낙서)를 먼저 확인한 뒤 바코드, 청구기호 라벨, 보호필름을 순서대로 붙이고 작업대를 정리해 북트럭에 올려요.',
         steps: [
-          { target: 'place_book', emoji: '📖', label: '책 올려놓기', easyLabel: '책 놓기', prompt: '작업대 매트 위에 정리할 새 책을 올려놓아요.' },
-          { target: 'barcode', emoji: '🔍', label: '바코드 붙이기', easyLabel: '바코드 붙이기', prompt: '책 표지 안쪽에 도서관 바코드(등록번호)를 붙여요.' },
-          { target: 'call_label', emoji: '🏷️', label: '청구기호 라벨', easyLabel: '번호 라벨 붙이기', prompt: '책등 아래쪽에 분야 색띠와 청구기호 라벨을 붙여요.' },
-          { target: 'keeper', emoji: '✨', label: '보호필름 덮기', easyLabel: '투명 테이프 덮기', prompt: '청구기호 라벨이 떨어지지 않게 보호필름(키퍼)을 붙여요.' },
-          { target: 'to_cart', emoji: '🛒', label: '북트럭에 옮기기', easyLabel: '카트에 올리기', prompt: '라벨 작업이 끝난 책을 북트럭에 옮겨 완료해요!' }
+          { target: 'inspect_book', emoji: '🔎', label: '도서 상태 확인', easyLabel: '책 상태 보기', prompt: '책의 찢어짐·낙서·젖은 곳이 없는지 먼저 살펴봐요. 이상이 있으면 사서 선생님께 알려요!' },
+          { target: 'place_book', emoji: '📖', label: '책 올려놓기', easyLabel: '책 놓기', prompt: '상태 확인이 끝난 새 책을 작업대 매트 위에 두 손으로 조심히 올려놓아요.' },
+          { target: 'stamp', emoji: '💮', label: '장서인 도장 찍기', easyLabel: '도서관 도장 찍기', prompt: '책 표지 안쪽에 우리 도서관 장서인(소장 도장)을 반듯하게 꾹 찍어요!' },
+          { target: 'barcode', emoji: '🔖', label: '바코드 붙이기', easyLabel: '바코드 붙이기', prompt: '책 표지 안쪽에 도서관 바코드(등록번호)를 반듯하게 붙여요.' },
+          { target: 'call_label', emoji: '🏷️', label: '청구기호 라벨', easyLabel: '번호 라벨 붙이기', prompt: '책등 아래쪽에 분야 색띠와 청구기호 라벨을 반듯하게 붙여요.' },
+          { target: 'keeper', emoji: '✨', label: '보호필름 덮기', easyLabel: '투명 테이프 덮기', prompt: '청구기호 라벨이 떨어지지 않게 보호필름(키퍼)을 공기방울 없이 붙여요.' },
+          { target: 'to_cart', emoji: '🛒', label: '북트럭에 옮기기', easyLabel: '카트에 올리기', prompt: '라벨 작업이 끝난 책을 북트럭에 차곡차곡 세우고 작업대를 정리해요!' }
         ]
       },
       sort: {
@@ -2213,7 +2324,7 @@
         category: 'job',
         name: '2. 3D 책 옮겨 청구기호 나열하기',
         emoji: '🔢',
-        desc: '작업대 위 3D 책들의 청구기호를 보고 작은 번호부터 순서대로 책 자체를 옮겨 배열해요.',
+        desc: '작업대 위 3D 책들의 청구기호를 조용히 읽고, 책을 찢지 않도록 두 손으로 옮겨 작은 번호부터 순서대로 배열해요.',
         steps: [] // 라운드 책 수에 따라 동적 생성
       },
       shelve: {
@@ -2221,10 +2332,10 @@
         category: 'job',
         name: '3. 3D 서가에 책 꽂기',
         emoji: '📚',
-        desc: '북트럭의 3D 책을 직접 집어 서가에 꽂힌 책들의 청구기호 사이 알맞은 자리에 꽂아요.',
+        desc: '북트럭을 천천히 밀며 서가 앞에서 조용히, 3D 책을 집어 청구기호 사이 알맞은 자리에 꽂아요.',
         steps: [
-          { target: 'pick_cart', emoji: '🛒', label: '북트럭 책 집기', easyLabel: '카트 책 집기', prompt: '북트럭에 놓인 배가할 책을 집어 들어요.' },
-          { target: 'shelve_gap', emoji: '📚', label: '알맞은 칸에 꽂기', easyLabel: '맞는 자리 꽂기', prompt: '서가 책등의 청구기호(작은 번호→큰 번호)를 보고 알맞은 자리에 꽂아요!' }
+          { target: 'pick_cart', emoji: '🛒', label: '북트럭 책 집기', easyLabel: '카트 책 집기', prompt: '북트럭을 천천히 멈추고, 배가할 책을 두 손으로 조심히 집어 들어요.' },
+          { target: 'shelve_gap', emoji: '📚', label: '알맞은 칸에 꽂기', easyLabel: '맞는 자리 꽂기', prompt: '서가 책등의 청구기호(작은 번호→큰 번호)를 조용히 확인하고 알맞은 자리에 꽂아요!' }
         ]
       },
       circulation: {
@@ -2232,26 +2343,33 @@
         category: 'job',
         name: '4. 도서 대출·반납 처리하기',
         emoji: '💳',
-        desc: '사서 데스크에서 회원증과 대출·반납 도서를 바코드 스캐너에 찍고 정리해요.',
+        desc: '사서 데스크에서 인사하고, 회원증과 대출·반납 도서를 바코드 스캐너에 찍은 뒤 반납일(2주=14일)을 안내하고 정리해요.',
         steps: [
-          { target: 'scan_card', emoji: '💳', label: '회원증 스캔', easyLabel: '회원증 찍기', prompt: '먼저 이용자의 파란 회원증을 바코드 스캐너에 찍어 확인해요.' },
-          { target: 'scan_checkout', emoji: '📘', label: '대출 도서 스캔', easyLabel: '빌릴 책 찍기', prompt: '대출 요청 도서(파란 책)를 스캐너에 찍어 대출 처리해요.' },
-          { target: 'scan_return', emoji: '📕', label: '반납 도서 스캔', easyLabel: '반납 책 찍기', prompt: '반납 도서(빨간 책)를 스캐너에 찍어 반납 처리해요.' },
-          { target: 'put_tray', emoji: '📥', label: '반납 트레이 정리', easyLabel: '반납함에 놓기', prompt: '반납 처리된 책을 초록색 반납 트레이에 가지런히 놓아요!' }
+          { target: 'scan_card', emoji: '💳', label: '회원증 스캔', easyLabel: '회원증 찍기', prompt: '먼저 이용자에게 인사하고 파란 회원증을 바코드 스캐너에 찍어 확인해요.' },
+          { target: 'scan_checkout', emoji: '📘', label: '대출 도서 스캔', easyLabel: '빌릴 책 찍기', prompt: '대출 요청 도서(파란 책)를 스캐너에 찍고, "2주(14일) 뒤까지 반납해 주세요"라고 안내해요.' },
+          { target: 'scan_return', emoji: '📕', label: '반납 도서 스캔', easyLabel: '반납 책 찍기', prompt: '반납 도서(빨간 책)를 스캐너에 찍어 반납 처리하고, "반납이 확인되었어요"라고 알려줘요.' },
+          { target: 'check_return', emoji: '🔎', label: '반납 상태 확인', easyLabel: '책 안쪽 확인하기', prompt: '반납된 책에 찢어진 곳이나 빠뜨린 책갈피가 없는지 살펴봐요.' },
+          { target: 'put_tray', emoji: '📥', label: '반납 트레이 정리', easyLabel: '반납함에 놓기', prompt: '이상이 없으면 반납 도서를 초록색 반납 트레이에 가지런히 놓고 인사해요!' }
         ]
       }
     };
     const PREP_TASK_ORDER = ['prep_jamo', 'prep_syllable', 'prep_decimal', 'prep_calllist'];
     const KDC_TASK_ORDER = ['kdc_1', 'kdc_2', 'kdc_3', 'kdc_4', 'kdc_5', 'kdc_6', 'kdc_7'];
     const STUDIO_TASK_ORDER = [...PREP_TASK_ORDER, ...KDC_TASK_ORDER];
-    const JOB_TASK_ORDER = ['label', 'sort', 'shelve', 'circulation'];
+    const JOB_TASK_ORDER = ['etiquette', 'label', 'sort', 'shelve', 'circulation'];
     const TASK_ORDER = [...PREP_TASK_ORDER, ...KDC_TASK_ORDER, ...JOB_TASK_ORDER];
     function isPrepTask(id = state.taskId) {
       return String(id || '').startsWith('prep_');
     }
+    function isEtiquetteTask(id = state.taskId) {
+      return String(id || '') === 'etiquette';
+    }
     function isKdcTask(id = state.taskId) {
       const s = String(id || '');
       return s.startsWith('kdc_') || s.startsWith('prep_');
+    }
+    function isWorkspaceTask(id = state.taskId) {
+      return isKdcTask(id) || isEtiquetteTask(id);
     }
 
     // =========================================================================
@@ -2303,10 +2421,38 @@
     // =========================================================================
     let audioCtx = null;
     let noiseBuffer = null;
+    let audioMaster = null;
     function getAudioCtx() {
       if (!state.soundEnabled) return null;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.knee.value = 18;
+          comp.ratio.value = 4.5;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.14;
+          const masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.95;
+
+          // 도서관 목재 공간의 포근한 짧은 울림
+          const delay = audioCtx.createDelay(0.35);
+          delay.delayTime.value = 0.075;
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 1850;
+          const rvGain = audioCtx.createGain();
+          rvGain.gain.value = 0.2;
+
+          comp.connect(masterGain);
+          comp.connect(delay);
+          delay.connect(lp);
+          lp.connect(rvGain);
+          rvGain.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+          audioMaster = comp;
+        }
         if (audioCtx.state === 'suspended') audioCtx.resume();
         if (!noiseBuffer) {
           const len = Math.floor(audioCtx.sampleRate * 1.2);
@@ -2330,7 +2476,7 @@
         gain.gain.setValueAtTime(0.0001, t);
         gain.gain.linearRampToValueAtTime(vol, t + 0.014);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        osc.connect(gain).connect(ctx.destination);
+        osc.connect(gain).connect(audioMaster || ctx.destination);
         osc.start(t);
         osc.stop(t + dur + 0.03);
       } catch {}
@@ -2352,7 +2498,7 @@
         gain.gain.setValueAtTime(0.0001, t);
         gain.gain.linearRampToValueAtTime(vol, t + 0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        src.connect(filter).connect(gain).connect(ctx.destination);
+        src.connect(filter).connect(gain).connect(audioMaster || ctx.destination);
         src.start(t);
         src.stop(t + dur + 0.03);
       } catch {}
@@ -2417,10 +2563,23 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
+
+    let aaaPipeline = null;
+    const libMotes = createAmbientMotes(THREE, scene, {
+      count: 30, color: 0xfef3c7, minX: -1.6, maxX: 1.6, minY: 0.95, maxY: 2.2, minZ: -0.9, maxZ: 0.7, size: 0.022
+    });
+    setupAAARenderer(THREE, renderer, scene, camera, {
+      envIntensity: 0.62,
+      toneMappingExposure: 1.06,
+      bloomStrength: 0.16,
+      bloomRadius: 0.30,
+      bloomThreshold: 0.89
+    }).then((pipe) => {
+      aaaPipeline = pipe;
+      aaaPipeline.setLowStimulation(Boolean(state.slowPace));
+      aaaPipeline.setSize(container.clientWidth, container.clientHeight);
+    });
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 0.96, 0);
@@ -2471,9 +2630,10 @@
     fillLight.position.set(-3.2, 3.0, 2.2);
     scene.add(fillLight);
 
+    const libFloorTex = makeTileTextures(THREE, { bgHex: '#e6d4bc', groutHex: '#cab598', tiles: 4, repeatX: 7, repeatY: 5 });
     const floorMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 12),
-      new THREE.MeshStandardMaterial({ color: 0xe6d4bc, roughness: 0.88 })
+      new THREE.MeshStandardMaterial({ map: libFloorTex.map, bumpMap: libFloorTex.bumpMap, bumpScale: 0.007, roughness: 0.68 })
     );
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.receiveShadow = true;
@@ -2488,9 +2648,10 @@
 
     const DESK_Y = 0.82;
     const deskGroup = new THREE.Group();
+    const libDeskTex = makeWoodTextures(THREE, { baseHex: '#d19f68', grainHex: '#ae7945', darkHex: '#8b5a2b', repeatX: 3, repeatY: 2 });
     const deskTop = new THREE.Mesh(
       new THREE.BoxGeometry(2.8, 0.07, 1.35),
-      new THREE.MeshStandardMaterial({ color: 0xd19f68, roughness: 0.62 })
+      new THREE.MeshStandardMaterial({ map: libDeskTex.map, bumpMap: libDeskTex.bumpMap, bumpScale: 0.004, roughness: 0.44, metalness: 0.04 })
     );
     deskTop.position.set(0, DESK_Y - 0.035, 0);
     deskTop.castShadow = true;
@@ -2827,7 +2988,9 @@
       const mult = getAspectMult();
       cameraPresets = {
         overview: { pos: new THREE.Vector3(0, 1.85 * mult, 2.1 * mult), target: new THREE.Vector3(0, DESK_Y + 0.14, 0) },
+        inspect_book: { pos: new THREE.Vector3(-0.95, 1.58 * mult, 1.2 * mult), target: new THREE.Vector3(-0.92, DESK_Y + 0.08, 0.0) },
         place_book: { pos: new THREE.Vector3(-0.65, 1.55 * mult, 1.35 * mult), target: new THREE.Vector3(-0.35, DESK_Y + 0.12, 0.06) },
+        stamp: { pos: new THREE.Vector3(-0.42, 1.54 * mult, 1.25 * mult), target: new THREE.Vector3(-0.22, DESK_Y + 0.12, -0.04) },
         barcode: { pos: new THREE.Vector3(-0.35, 1.52 * mult, 1.25 * mult), target: new THREE.Vector3(-0.12, DESK_Y + 0.12, 0.05) },
         call_label: { pos: new THREE.Vector3(0.28, 1.48 * mult, 1.18 * mult), target: new THREE.Vector3(0.08, DESK_Y + 0.14, 0.05) },
         keeper: { pos: new THREE.Vector3(0.32, 1.48 * mult, 1.18 * mult), target: new THREE.Vector3(0.12, DESK_Y + 0.14, 0.05) },
@@ -2837,7 +3000,9 @@
       const book = pickDistinctBooks(1, state.difficulty)[0];
       state.activeBook = book;
       state.roundData = {
+        inspected: false,
         bookPlaced: false,
+        stampDone: false,
         barcodeDone: false,
         labelDone: false,
         keeperDone: false,
@@ -2845,10 +3010,11 @@
         pickedLabelCorrect: false
       };
 
-      // 중앙 녹색 작업 매트
+      // 중앙 녹색 정밀 작업 매트
+      const matTex = makePrecisionMatTexture(THREE, { bgHex: '#15803d', lineHex: 'rgba(220,252,231,0.24)' });
       const mat = new THREE.Mesh(
         new THREE.BoxGeometry(0.92, 0.015, 0.62),
-        new THREE.MeshStandardMaterial({ color: 0xdcfce7, roughness: 0.75 })
+        new THREE.MeshStandardMaterial({ map: matTex, roughness: 0.56 })
       );
       mat.position.set(0, DESK_Y + 0.008, 0.04);
       mat.receiveShadow = true;
@@ -2868,6 +3034,22 @@
       stackSign.position.set(-0.92, DESK_Y + 0.28, 0.08);
       taskGroup.add(stackSign);
       registerHit(stackBook, 'place_book', `📖 『${book.title}』 작업대에 놓기`, new THREE.Vector3(-0.92, DESK_Y + 0.03, 0.08));
+
+      // 도서 상태 확인 체크 보드 (찢어짐·낙서·물기 확인)
+      const inspectBoard = new THREE.Group();
+      const inspectPad = new THREE.Mesh(
+        new THREE.BoxGeometry(0.30, 0.022, 0.19),
+        new THREE.MeshStandardMaterial({ color: 0xede9fe, roughness: 0.65 })
+      );
+      inspectPad.position.y = 0.011;
+      inspectBoard.add(inspectPad);
+      const inspectTag = makeSignPlate('🔎 도서 상태 확인', '#6d28d9', 0.27, 0.075);
+      inspectTag.rotation.x = -Math.PI / 2;
+      inspectTag.position.set(0, 0.03, 0);
+      inspectBoard.add(inspectTag);
+      inspectBoard.position.set(-0.92, DESK_Y + 0.012, -0.30);
+      taskGroup.add(inspectBoard);
+      registerHit(inspectBoard, 'inspect_book', '🔎 책 상태(찢어짐·낙서) 확인하기', new THREE.Vector3(-0.92, DESK_Y + 0.04, -0.30));
 
       // 작업대 위 책 & 3D 부착물(표지 위 바코드, 앞쪽 책등 하단 청구기호 라벨, 투명 키퍼)
       const workBook = createBookMesh(book, { showLabel: false, showBarcode: false, scale: 1.28 });
@@ -2945,34 +3127,64 @@
       flyKeeper.visible = false;
       taskGroup.add(flyKeeper);
 
-      // 도구 트레이들 (뒤쪽 좌->우: 바코드, 청구기호 라벨, 보호필름)
+      // 장서인(도서관 소장 도장) 붉은 도장 마크
+      const stCv = document.createElement('canvas');
+      stCv.width = 128; stCv.height = 128;
+      const stG = stCv.getContext('2d');
+      stG.strokeStyle = '#dc2626'; stG.lineWidth = 8;
+      stG.beginPath(); stG.arc(64, 64, 52, 0, Math.PI * 2); stG.stroke();
+      stG.fillStyle = 'rgba(220,38,38,0.12)'; stG.fill();
+      stG.fillStyle = '#dc2626'; stG.textAlign = 'center';
+      stG.font = 'bold 24px "Malgun Gothic", sans-serif';
+      stG.fillText('우리도서관', 64, 58);
+      stG.font = 'bold 20px "Malgun Gothic", sans-serif';
+      stG.fillText('장서인', 64, 88);
+      const stTex = new THREE.CanvasTexture(stCv); stTex.colorSpace = THREE.SRGBColorSpace;
+      const stampPatch = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.082, 0.082),
+        new THREE.MeshBasicMaterial({ map: stTex, transparent: true })
+      );
+      stampPatch.rotation.x = -Math.PI / 2;
+      stampPatch.position.set(0.08, DESK_Y + 0.105, -0.04);
+      stampPatch.visible = false;
+      taskGroup.add(stampPatch);
+
+      const flyStamp = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.028, 0.032, 0.072, 16),
+        new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.4 })
+      );
+      flyStamp.visible = false;
+      taskGroup.add(flyStamp);
+
+      // 도구 트레이들 (뒤쪽 좌->우: 장서인, 바코드, 청구기호 라벨, 보호필름)
       const makeToolTray = (x, z, color, labelTxt, targetId, hoverTxt) => {
         const grp = new THREE.Group();
         const box = new THREE.Mesh(
-          new THREE.BoxGeometry(0.28, 0.05, 0.22),
+          new THREE.BoxGeometry(0.24, 0.05, 0.21),
           new THREE.MeshStandardMaterial({ color, roughness: 0.5 })
         );
         box.position.y = 0.025;
         box.castShadow = true;
         grp.add(box);
         const topDeco = new THREE.Mesh(
-          new THREE.BoxGeometry(0.18, 0.03, 0.12),
+          new THREE.BoxGeometry(0.15, 0.03, 0.11),
           new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
         );
         topDeco.position.y = 0.06;
         grp.add(topDeco);
         grp.position.set(x, DESK_Y, z);
         taskGroup.add(grp);
-        const sign = makeSignPlate(labelTxt, '#0f172a', 0.36, 0.085);
+        const sign = makeSignPlate(labelTxt, '#0f172a', 0.31, 0.082);
         sign.position.set(x, DESK_Y + 0.19, z);
         taskGroup.add(sign);
         registerHit(grp, targetId, hoverTxt, new THREE.Vector3(x, DESK_Y + 0.05, z));
         return grp;
       };
 
-      const barcodeTray = makeToolTray(-0.56, -0.36, 0x3b82f6, '🔍 바코드 스티커', 'barcode', '🔍 바코드·등록번호 붙이기');
-      const labelTray = makeToolTray(0.0, -0.36, 0xf59e0b, '🏷️ 청구기호 라벨', 'call_label', '🏷️ 청구기호 라벨 붙이기');
-      const keeperTray = makeToolTray(0.56, -0.36, 0x06b6d4, '✨ 보호필름(키퍼)', 'keeper', '✨ 라벨 보호필름 붙이기');
+      const stampTray = makeToolTray(-0.54, -0.36, 0xe11d48, '💮 장서인 도장', 'stamp', '💮 도서관 장서인(도장) 찍기');
+      const barcodeTray = makeToolTray(-0.18, -0.36, 0x3b82f6, '🔍 바코드 스티커', 'barcode', '🔍 바코드·등록번호 붙이기');
+      const labelTray = makeToolTray(0.18, -0.36, 0xf59e0b, '🏷️ 청구기호 라벨', 'call_label', '🏷️ 청구기호 라벨 붙이기');
+      const keeperTray = makeToolTray(0.54, -0.36, 0x06b6d4, '✨ 보호필름(키퍼)', 'keeper', '✨ 라벨 보호필름 붙이기');
 
       // 오른쪽: 북트럭
       const cartGroup = new THREE.Group();
@@ -2995,7 +3207,7 @@
       taskGroup.add(cartSign);
       registerHit(cartGroup, 'to_cart', '🛒 완성된 책 북트럭에 올리기', new THREE.Vector3(0.95, DESK_Y + 0.12, 0.04));
 
-      sceneObjects = { stackBook, workBook, barcodePatch, callLabelPatch, keeperPatch, flySticker, flyLabel, flyKeeper, barcodeTray, labelTray, keeperTray, cartGroup };
+      sceneObjects = { stackBook, workBook, stampPatch, barcodePatch, callLabelPatch, keeperPatch, flyStamp, flySticker, flyLabel, flyKeeper, stampTray, barcodeTray, labelTray, keeperTray, cartGroup };
     }
 
     // ---- [작업 2] 청구기호 순서대로 나열하기 3D 씬 ----
@@ -3187,6 +3399,7 @@
         scan_card: { pos: new THREE.Vector3(-0.35, 1.52 * mult, 1.38 * mult), target: new THREE.Vector3(-0.35, DESK_Y + 0.14, 0.08) },
         scan_checkout: { pos: new THREE.Vector3(0.05, 1.52 * mult, 1.38 * mult), target: new THREE.Vector3(-0.05, DESK_Y + 0.14, 0.06) },
         scan_return: { pos: new THREE.Vector3(0.42, 1.52 * mult, 1.38 * mult), target: new THREE.Vector3(0.18, DESK_Y + 0.14, 0.06) },
+        check_return: { pos: new THREE.Vector3(0.58, 1.58 * mult, 1.38 * mult), target: new THREE.Vector3(0.42, DESK_Y + 0.12, -0.18) },
         put_tray: { pos: new THREE.Vector3(0.85, 1.62 * mult, 1.48 * mult), target: new THREE.Vector3(0.85, DESK_Y + 0.14, 0.04) }
       };
 
@@ -3199,6 +3412,7 @@
         cardScanned: false,
         checkoutScanned: false,
         returnScanned: false,
+        returnChecked: false,
         trayPlaced: false
       };
 
@@ -3264,7 +3478,19 @@
       taskGroup.add(traySign);
       registerHit(tray, 'put_tray', '📥 반납 트레이에 도서 정리하기', new THREE.Vector3(0.92, DESK_Y + 0.05, 0.04));
 
-      sceneObjects = { scannerGroup, laser, cardMesh, outBook, retBook, tray };
+      // 반납 도서 상태 확인 패드
+      const checkPad = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.025, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0xede9fe, roughness: 0.6 })
+      );
+      checkPad.position.set(0.42, DESK_Y + 0.012, -0.22);
+      taskGroup.add(checkPad);
+      const checkSign = makeSignPlate('🔎 반납 상태 확인', '#6d28d9', 0.30, 0.082);
+      checkSign.position.set(0.42, DESK_Y + 0.21, -0.22);
+      taskGroup.add(checkSign);
+      registerHit(checkPad, 'check_return', '🔎 반납 도서 파손·이물질 확인하기', new THREE.Vector3(0.42, DESK_Y + 0.04, -0.22));
+
+      sceneObjects = { scannerGroup, laser, cardMesh, outBook, retBook, checkPad, tray };
     }
 
     // =========================================================================
@@ -3379,7 +3605,7 @@
       state.busy = false;
       state.awaitingNextChoice = false;
       state.awaitingLabelPick = false;
-      if (isKdcTask(state.taskId)) state.kdcCompleted[state.taskId] = true;
+      if (isKdcTask(state.taskId) || isEtiquetteTask(state.taskId)) state.kdcCompleted[state.taskId] = true;
       state.completedCount += 1;
       saveScoreCount(state.completedCount);
       sndSuccess();
@@ -3478,7 +3704,9 @@
 
     function getMismatchGuidance(actionId, step) {
       if (state.taskId === 'label') {
-        if (step.target === 'place_book') return '먼저 왼쪽의 새 책을 작업대 매트 위에 올려놓아야 해요!';
+        if (step.target === 'inspect_book') return '먼저 책의 찢어짐·낙서·물기 등 상태를 살펴보고 확인해 주세요!';
+        if (step.target === 'place_book') return '먼저 왼쪽의 새 책을 눌러 상태를 확인한 뒤 작업대 매트 위에 올려놓아야 해요!';
+        if (step.target === 'stamp') return '새 책을 놓은 뒤 우리 도서관 장서인(도장)을 먼저 찍어요!';
         if (actionId === 'keeper' && !state.roundData.labelDone) return '보호필름(키퍼)은 청구기호 라벨을 붙인 다음에 덧대야 해요!';
         if (actionId === 'to_cart') return '아직 라벨 정리가 끝나지 않아 북트럭에 올릴 수 없어요!';
       }
@@ -3503,6 +3731,7 @@
       if (state.taskId === 'circulation') {
         if (step.target === 'scan_card') return '도서관에서는 먼저 회원증을 스캔해 이용자를 확인해야 해요!';
         if (step.target === 'scan_return' && actionId === 'put_tray') return '반납 트레이에 놓기 전에 먼저 빨간 반납 도서를 스캐너에 찍어야 해요!';
+        if (step.target === 'check_return' && actionId === 'put_tray') return '반납 트레이에 놓기 전에 반납 도서 안쪽에 파손이나 이물질이 없는지 확인해 주세요!';
       }
       return `괜찮아요! 지금은 "${getStepDisplay(step).label}" 차례예요. ${step.prompt}`;
     }
@@ -3521,8 +3750,14 @@
 
     function animateLabelStep(actionId, onDone) {
       const rd = state.roundData;
-      const { stackBook, workBook, barcodePatch, callLabelPatch, keeperPatch, flySticker, flyLabel, flyKeeper } = sceneObjects;
-      if (actionId === 'place_book') {
+      const { stackBook, workBook, stampPatch, barcodePatch, callLabelPatch, keeperPatch, flyStamp, flySticker, flyLabel, flyKeeper } = sceneObjects;
+      if (actionId === 'inspect_book') {
+        playTone(659.25, 0.12, 'sine', 0.05);
+        rd.inspected = true;
+        spawn3DRingWave(new THREE.Vector3(-0.92, DESK_Y + 0.04, -0.30), 0x8b5cf6, 2.0);
+        spawn3DSparkles(new THREE.Vector3(-0.92, DESK_Y + 0.16, -0.02), 12, 0x8b5cf6);
+        setTimeout(onDone, 220);
+      } else if (actionId === 'place_book') {
         playPageWhoosh();
         rd.bookPlaced = true;
         workBook.position.copy(stackBook.position);
@@ -3533,6 +3768,21 @@
           spawn3DRingWave(new THREE.Vector3(0, DESK_Y + 0.02, 0.02), 0x16a34a, 2.4);
           spawn3DSparkles(new THREE.Vector3(0, DESK_Y + 0.14, 0.02), 10, 0x34d399);
           onDone();
+        });
+      } else if (actionId === 'stamp') {
+        playPageWhoosh();
+        rd.stampDone = true;
+        flyStamp.position.set(-0.54, DESK_Y + 0.16, -0.36);
+        flyStamp.visible = true;
+        tweenTransform(flyStamp, new THREE.Vector3(0.08, DESK_Y + 0.16, -0.04), null, 240, () => {
+          tweenTransform(flyStamp, new THREE.Vector3(0.08, DESK_Y + 0.125, -0.04), null, 110, () => {
+            flyStamp.visible = false;
+            stampPatch.visible = true;
+            playBookThud();
+            spawn3DRingWave(new THREE.Vector3(0.08, DESK_Y + 0.105, -0.04), 0xe11d48, 1.8);
+            spawn3DSparkles(stampPatch.position.clone(), 12, 0xe11d48);
+            onDone();
+          });
         });
       } else if (actionId === 'barcode') {
         playPageWhoosh();
@@ -3577,6 +3827,7 @@
       } else if (actionId === 'to_cart') {
         playPageWhoosh();
         rd.cartDone = true;
+        if (stampPatch) stampPatch.visible = false;
         barcodePatch.visible = false;
         callLabelPatch.visible = false;
         keeperPatch.visible = false;
@@ -3672,6 +3923,15 @@
           spawn3DSparkles(new THREE.Vector3(-0.18, DESK_Y + 0.18, -0.02), 12, 0xef4444);
           onDone();
         });
+      } else if (actionId === 'check_return') {
+        playPageWhoosh();
+        rd.returnChecked = true;
+        tweenTransform(retBook, new THREE.Vector3(0.42, DESK_Y + 0.10, -0.22), new THREE.Euler(-Math.PI / 2, 0, -Math.PI / 2), 250, () => {
+          playTone(740, 0.11, 'sine', 0.05);
+          spawn3DRingWave(new THREE.Vector3(0.42, DESK_Y + 0.04, -0.22), 0x8b5cf6, 1.9);
+          spawn3DSparkles(new THREE.Vector3(0.42, DESK_Y + 0.16, -0.22), 10, 0x8b5cf6);
+          onDone();
+        });
       } else if (actionId === 'put_tray') {
         playPageWhoosh();
         rd.trayPlaced = true;
@@ -3729,6 +3989,24 @@
     function handlePracticumAction(actionId, opts = {}) {
       if (state.taskId === 'label') {
         const rd = state.roundData;
+        if (actionId === 'inspect_book') {
+          if (rd.inspected) return;
+          state.busy = true;
+          animateLabelStep('inspect_book', () => {
+            state.busy = false;
+            state.craft.log.push('inspect_book');
+            showGuidance('도서 상태를 확인했어요! 찢어짐이나 낙서가 없으면 이제 작업대에 책을 올려 보세요.', '🔎', false);
+            renderUI();
+          });
+          return;
+        }
+        if (!rd.inspected) {
+          sndHint();
+          recordMistake('도서 상태 확인 없이 작업을 시작했어요');
+          showGuidance('먼저 책의 상태(찢어짐·낙서·물기)를 확인한 뒤 작업을 시작해요!', '⚠️', false, true);
+          renderUI();
+          return;
+        }
         if (actionId === 'place_book') {
           if (rd.bookPlaced) return;
           state.busy = true;
@@ -3745,6 +4023,17 @@
           recordMistake('책을 작업대에 올려놓기 전에 도구를 먼저 눌렀어요');
           showGuidance('앗! 아직 작업대에 책이 없어요. 먼저 왼쪽의 새 책을 작업대에 놓아주세요!', '⚠️', false, true);
           renderUI();
+          return;
+        }
+        if (actionId === 'stamp') {
+          if (rd.stampDone) return;
+          state.busy = true;
+          animateLabelStep('stamp', () => {
+            state.busy = false;
+            state.craft.log.push('stamp');
+            showGuidance('우리 도서관 장서인(소장 도장)을 반듯하게 찍었어요!', '💮', false);
+            renderUI();
+          });
           return;
         }
         if (actionId === 'barcode') {
@@ -3806,16 +4095,18 @@
           return;
         }
         if (actionId === 'to_cart') {
-          if (!rd.barcodeDone || !rd.labelDone || !rd.keeperDone) {
+          if (!rd.stampDone || !rd.barcodeDone || !rd.labelDone || !rd.keeperDone) {
             sndHint();
-            recordMistake('바코드·청구기호 라벨·보호필름 중 빠진 작업이 있는 채 북트럭에 옮기려 했어요');
-            showGuidance('아직 빠진 라벨 작업이 있어요! 바코드, 청구기호 라벨, 보호필름을 모두 마친 뒤 북트럭에 올려주세요.', '⚠️', false, true);
+            recordMistake('장서인·바코드·청구기호 라벨·보호필름 중 빠진 작업이 있는 채 북트럭에 옮기려 했어요');
+            showGuidance('아직 빠진 작업이 있어요! 장서인 도장, 바코드, 청구기호 라벨, 보호필름을 모두 마친 뒤 북트럭에 올려주세요.', '⚠️', false, true);
             renderUI();
             return;
           }
           state.busy = true;
           animateLabelStep('to_cart', () => {
             const checks = [
+              { ok: rd.inspected, text: '도서 상태(찢어짐·낙서) 확인 완료' },
+              { ok: rd.stampDone, text: '우리 도서관 장서인(소장 도장) 날인 완료' },
               { ok: rd.barcodeDone, text: '도서관 바코드(등록번호) 부착 완료' },
               { ok: rd.pickedLabelCorrect, text: `정확한 청구기호(${state.activeBook.callNo}) 판별 및 부착` },
               { ok: rd.keeperDone, text: '라벨 보호필름(키퍼) 마감 완료' },
@@ -3986,7 +4277,24 @@
           state.busy = true;
           animateCircAction('scan_return', () => {
             state.busy = false;
-            showGuidance(`반납 도서 『${rd.bRet.title}』 스캔 완료! 이제 반납 트레이에 놓아주세요.`, '📕', false);
+            showGuidance(`반납 도서 『${rd.bRet.title}』 스캔 완료! 이제 파손·이물질이 없는지 확인해 주세요.`, '📕', false);
+            renderUI();
+          });
+          return;
+        }
+        if (actionId === 'check_return') {
+          if (!rd.returnScanned) {
+            sndHint();
+            recordMistake('반납 도서를 스캐너에 찍기 전에 상태 확인을 먼저 하려 했어요');
+            showGuidance('먼저 빨간 반납 도서를 바코드 스캐너에 찍어 반납 처리해 주세요!', '⚠️', false, true);
+            renderUI();
+            return;
+          }
+          if (rd.returnChecked) return;
+          state.busy = true;
+          animateCircAction('check_return', () => {
+            state.busy = false;
+            showGuidance('반납 도서 상태 확인 완료! 이제 초록색 반납 트레이에 놓아주세요.', '🔎', false);
             renderUI();
           });
           return;
@@ -3996,6 +4304,13 @@
             sndHint();
             recordMistake('반납 도서 바코드를 스캔하지 않고 반납 트레이에 놓으려 했어요');
             showGuidance('반납 도서를 바코드 스캐너에 먼저 찍어야 반납 처리가 돼요!', '⚠️', false, true);
+            renderUI();
+            return;
+          }
+          if (!rd.returnChecked) {
+            sndHint();
+            recordMistake('반납 도서 파손·이물질 확인 없이 트레이에 놓으려 했어요');
+            showGuidance('반납 트레이에 놓기 전에 반납 도서 안쪽에 찢어진 곳이나 책갈피가 없는지 확인해 주세요!', '⚠️', false, true);
             renderUI();
             return;
           }
@@ -4012,7 +4327,7 @@
             const checks = [
               { ok: rd.cardScanned, text: '이용자 회원증 선확인 완료' },
               { ok: rd.checkoutScanned, text: `대출 도서 『${rd.bOut.title}』 스캔 완료` },
-              { ok: rd.returnScanned && rd.trayPlaced, text: `반납 도서 『${rd.bRet.title}』 스캔 및 트레이 정리` },
+              { ok: rd.returnScanned && rd.returnChecked && rd.trayPlaced, text: `반납 도서 『${rd.bRet.title}』 스캔·상태 확인 및 트레이 정리` },
               { ok: state.craft.mistakes.length === 0, text: state.craft.mistakes.length === 0 ? '절차 오류 없이 깔끔한 데스크 응대' : `절차 주의 ${state.craft.mistakes.length}건` }
             ];
             const stars = Math.max(1, 3 - Math.min(2, state.craft.mistakes.length));
@@ -4041,10 +4356,14 @@
     ];
 
     const PREP_JAMO_COURSES = [
-      { id: 'basic', label: '1코스 · 기본 자음 (ㄱ→ㅎ)' },
-      { id: 'double', label: '2코스 · 쌍자음 포함 (ㄱ·ㄲ·ㄴ...)' },
-      { id: 'vowel', label: '3코스 · 모음 순서 (ㅏ→ㅣ)' },
-      { id: 'all14', label: '4코스 · 자음 14개 전체 (ㄱ→ㅎ)' }
+      { id: 'con1', label: '1단계 · ㄱ~ㄹ', chars: ['ㄱ','ㄴ','ㄷ','ㄹ'], hint: 'ㄱ 다음에는 ㄴ, 그다음 ㄷ, ㄹ 순서예요.' },
+      { id: 'con2', label: '2단계 · ㅁ~ㅇ', chars: ['ㅁ','ㅂ','ㅅ','ㅇ'], hint: 'ㅁ 다음에는 ㅂ, ㅅ, ㅇ 순서예요.' },
+      { id: 'con3', label: '3단계 · ㅈ~ㅎ', chars: ['ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'], hint: 'ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ 순서로 외워요.' },
+      { id: 'con14', label: '4단계 · 자음 전체 (ㄱ~ㅎ)', chars: JAMO_BASIC_14.slice(), hint: '기본 자음 14개를 ㄱ부터 ㅎ까지 차례대로!' },
+      { id: 'double', label: '5단계 · 쌍자음', chars: ['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'], hint: '쌍자음은 ㄲ → ㄸ → ㅃ → ㅆ → ㅉ 순서예요.' },
+      { id: 'vow1', label: '6단계 · ㅏ~ㅗ', chars: ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ'], hint: '모음은 ㅏ → ㅑ → ㅓ → ㅕ → ㅗ 순서로 시작해요.' },
+      { id: 'vow2', label: '7단계 · ㅛ~ㅣ', chars: ['ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'], hint: 'ㅛ 다음에는 ㅜ, ㅠ, ㅡ, ㅣ 순서예요.' },
+      { id: 'vow10', label: '8단계 · 모음 전체 (ㅏ~ㅣ)', chars: JAMO_VOWEL_10.slice(), hint: '모음 10개를 ㅏ부터 ㅣ까지 차례대로!' }
     ];
 
     const PREP_SYLLABLE_COURSES = [
@@ -4055,9 +4374,14 @@
     ];
 
     const PREP_DECIMAL_COURSES = [
-      { id: 'basic', label: '1코스 · 정수·소수 첫째 자리' },
-      { id: 'trap', label: '2코스 · 자릿수 함정 (.19 vs .2)' },
-      { id: 'three', label: '3코스 · 0으로 시작 & 셋째 자리' }
+      { id: 'h100a', label: '1단계 · 100~400', hint: '100단위부터! 100 → 200 → 300 → 400 순서로 커져요.', maxDec: 0, fixedCount: 4 },
+      { id: 'h100b', label: '2단계 · 500~900', hint: '500 → 600 → 700 → 800 → 900 순서로 커져요.', maxDec: 0, fixedCount: 5 },
+      { id: 'h100all', label: '3단계 · 100~900 전체', hint: '100단위 아홉 개를 작은 수부터 차례대로 놓아요.', maxDec: 0, fixedCount: 9 },
+      { id: 'tens', label: '4단계 · 10·1단위 함께', hint: '백의 자리가 같으면 십의 자리 → 일의 자리를 비교해요.', maxDec: 0, fixedCount: 7 },
+      { id: 'd1', label: '5단계 · 소수 첫째 자리', hint: '소수점 앞 정수를 먼저 비교하고, 같으면 소수 첫째 자리를 비교해요.', maxDec: 1, fixedCount: 6 },
+      { id: 'd2', label: '6단계 · 소수 둘째 자리', hint: '.2와 .19는 .20과 .19로 0을 채워서 비교해요!', maxDec: 2, fixedCount: 6 },
+      { id: 'd3', label: '7단계 · 소수 셋째 자리', hint: '0으로 시작하는 분류기호(004, 021)와 소수 셋째 자리까지 비교해요.', maxDec: 3, fixedCount: 6 },
+      { id: 'dec_all', label: '8단계 · 소수점 종합', hint: '100단위·정수·소수 첫째~셋째 자리를 모두 섞어 비교해요.', maxDec: 3 }
     ];
 
     const PREP_CALLLIST_COURSES = [
@@ -4066,8 +4390,119 @@
       { id: 'full', label: '3코스 · 전체 청구기호 실전' }
     ];
 
+    const KDC3_COURSES = [
+      { id: 'h100', label: '1코스 · 100단위 (100~900)' },
+      { id: 'tens', label: '2코스 · 10단위까지 비교' },
+      { id: 'all', label: '3코스 · 3자리 정수 전체' }
+    ];
+
+    const KDC4_COURSES = [
+      { id: 'd1', label: '1코스 · 소수 첫째 자리' },
+      { id: 'd2', label: '2코스 · 소수 둘째 자리·함정' },
+      { id: 'd3', label: '3코스 · 소수 셋째 자리·0 시작' },
+      { id: 'all', label: '4코스 · 소수점 종합' }
+    ];
+
+    const ETIQUETTE_RULES = [
+      {
+        id: 'walk', emoji: '🚶', title: '천천히 걷고 조용히 인사해요',
+        desc: '도서관에서는 뛰지 않고 천천히 걸어요. 들어올 때 사서 선생님께 조용히 인사해요.',
+        quiz: {
+          situation: '도서관에 들어왔어요. 어떻게 행동할까요?',
+          options: [
+            { text: '뛰어서 바로 서가로 달려간다', ok: false, feedback: '도서관에서는 뛰지 않아요! 천천히 걸어야 다른 사람이 다치지 않아요.' },
+            { text: '천천히 걸으며 조용히 인사한다', ok: true },
+            { text: '큰 소리로 친구 이름을 부른다', ok: false, feedback: '큰 소리는 다른 이용자의 독서를 방해해요. 조용한 목소리로 말해요.' }
+          ]
+        }
+      },
+      {
+        id: 'quiet', emoji: '🤫', title: '조용한 목소리로 말해요',
+        desc: '친구나 사서 선생님과 이야기할 때는 작은 목소리로 말해요. 휴대폰은 소리나 진동으로 바꿔요.',
+        quiz: {
+          situation: '친구에게 책 위치를 물어보고 싶어요. 어떻게 말할까요?',
+          options: [
+            { text: '작은 목소리로 조용히 묻는다', ok: true },
+            { text: '복도 끝까지 들리게 크게 외친다', ok: false, feedback: '도서관은 조용히 책을 읽는 곳이에요. 작은 목소리로 말해요.' },
+            { text: '뛰면서 소리친다', ok: false, feedback: '뛰거나 소리치면 다른 사람에게 피해를 줘요. 천천히, 조용히!' }
+          ]
+        }
+      },
+      {
+        id: 'card', emoji: '💳', title: '회원증을 준비해요',
+        desc: '책을 빌리거나 반납할 때는 내 회원증(도서관 카드)을 준비해 사서 선생님께 보여줘요.',
+        quiz: {
+          situation: '책을 빌리러 데스크에 왔어요. 무엇을 먼저 준비할까요?',
+          options: [
+            { text: '회원증(도서관 카드)을 꺼내 보여준다', ok: true },
+            { text: '회원증 없이 책만 가져간다', ok: false, feedback: '대출할 때는 내 회원증으로 본인 확인을 해요. 회원증을 꼭 준비해요!' },
+            { text: '다른 사람 이름으로 말한다', ok: false, feedback: '내 이름과 내 회원증으로 정확하게 확인해요.' }
+          ]
+        }
+      },
+      {
+        id: 'bookcare', emoji: '🔖', title: '책갈피를 쓰고 책을 아껴요',
+        desc: '책을 접거나 낙서하지 않아요. 읽던 곳은 책갈피로 표시하고, 빌린 책은 반납일에 맞춰 돌려줘요.',
+        quiz: {
+          situation: '읽던 책을 잠시 덮어두고 싶어요. 어떻게 표시할까요?',
+          options: [
+            { text: '책 모서리를 접어 표시한다', ok: false, feedback: '책을 접으면 책이 망가져요. 책갈피를 사용해요!' },
+            { text: '책갈피를 꽂아 표시한다', ok: true },
+            { text: '책장에 볼펜으로 표시한다', ok: false, feedback: '책에 낙서하면 다음 사람이 읽을 수 없어요. 책갈피를 사용해요.' }
+          ]
+        }
+      },
+      {
+        id: 'shelf', emoji: '📚', title: '꺼낸 책은 제자리나 북트럭에',
+        desc: '서가에서 꺼낸 책은 아무 데나 두지 않아요. 다 본 책은 반납함이나 북트럭에 가지런히 놓아요.',
+        quiz: {
+          situation: '서가에서 책을 꺼내 읽었어요. 다 읽은 책은 어디에 둘까요?',
+          options: [
+            { text: '식탁 위에 아무렇게나 둔다', ok: false, feedback: '책은 아무 데나 두면 다른 사람이 찾기 어려워요. 반납함이나 북트럭에 놓아요.' },
+            { text: '바닥에 던져 둔다', ok: false, feedback: '책을 바닥에 두면 걸려 넘어질 수 있어요. 책은 소중히 다뤄요.' },
+            { text: '반납함이나 북트럭에 가지런히 놓는다', ok: true }
+          ]
+        }
+      },
+      {
+        id: 'ask', emoji: '🙋', title: '도움이 필요하면 사서 선생님께 물어요',
+        desc: '혼자 해결하려다 실수하지 말고, 모르는 것은 "도와주세요"라고 정중하게 사서 선생님께 부탁해요.',
+        quiz: {
+          situation: '청구기호를 어디에 꽂아야 할지 모르겠어요. 어떻게 할까요?',
+          options: [
+            { text: '아무 칸에나 꽂아 본다', ok: false, feedback: '모르면 추측해서 꽂지 말고 사서 선생님께 물어봐요. 그게 가장 안전해요!' },
+            { text: '사서 선생님께 "도와주세요"라고 묻는다', ok: true },
+            { text: '책을 책상 위에 두고 가 버린다', ok: false, feedback: '모르는 책은 그대로 두지 말고 사서 선생님께 알려요.' }
+          ]
+        }
+      },
+      {
+        id: 'cart', emoji: '🛒', title: '북트럭은 천천히, 무거운 상자는 혼자 들지 않아요',
+        desc: '북트럭을 밀 때는 앞을 보고 천천히 두 손으로 밀어요. 무거운 책 상자는 혼자 들지 말고 선생님께 도움을 요청해요.',
+        quiz: {
+          situation: '책이 가득 든 무거운 상자를 옮겨야 해요. 어떻게 할까요?',
+          options: [
+            { text: '혼자 힘으로 확 들어 올린다', ok: false, feedback: '무거운 상자를 혼자 들면 다칠 수 있어요. 사서 선생님께 도움을 요청해요!' },
+            { text: '북트럭은 천천히 밀고, 무거운 상자는 선생님께 도움을 청한다', ok: true },
+            { text: '북트럭을 빠르게 밀고 상자를 밟고 올라간다', ok: false, feedback: '북트럭을 빠르게 밀거나 올라가면 위험해요. 천천히, 안전하게!' }
+          ]
+        }
+      },
+      {
+        id: 'report', emoji: '✅', title: '작업을 마치면 정리하고 보고해요',
+        desc: '라벨 붙이기나 배가 작업이 끝나면 도구를 제자리에 정리하고, 사서 선생님께 "다 했습니다"라고 보고해요.',
+        quiz: {
+          situation: '서가에 책 꽂기를 모두 마쳤어요. 마지막으로 무엇을 할까요?',
+          options: [
+            { text: '도구를 정리하고 사서 선생님께 "다 했습니다"라고 보고한다', ok: true },
+            { text: '도구를 바닥에 버리고 조용히 사라진다', ok: false, feedback: '도구는 제자리에 정리하고, 작업이 끝났다고 선생님께 꼭 보고해요.' },
+            { text: '다른 사람 작업을 방해하며 떠든다', ok: false, feedback: '작업을 마친 뒤에도 조용히, 정리까지 깔끔하게 해요.' }
+          ]
+        }
+      }
+    ];
+
     const CARD_COUNT_OPTIONS = {
-      prep_jamo: [6, 9, 14],
       prep_syllable: [6, 8, 10],
       prep_decimal: [6, 8, 10],
       prep_calllist: [6, 8, 12],
@@ -4155,6 +4590,59 @@
 
     function generateProceduralDecimals(course, count) {
       const out = new Set();
+      if (course === 'h100a') return ['100', '200', '300', '400'];
+      if (course === 'h100b') return ['500', '600', '700', '800', '900'];
+      if (course === 'h100all') return ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
+      if (course === 'tens') {
+        return ['120', '230', '310', '340', '450', '520', '680'];
+      }
+      if (course === 'd1') {
+        return ['120', '120.5', '230', '230.2', '340.1', '340.8'];
+      }
+      if (course === 'd2') {
+        return ['813', '813.2', '813.19', '813.3', '813.62', '813.7'];
+      }
+      if (course === 'd3') {
+        return ['004', '021', '021.3', '021.35', '021.352', '031'];
+      }
+      if (course === 'dec_all') {
+        const hundredPool = ['100', '200', '300', '400', '500', '600', '700', '800', '900'];
+        const bases = pickDistinctSample(['120', '230', '310', '340', '450', '520', '680', '813'], 4);
+        out.add(pickRandom(hundredPool));
+        bases.forEach((b, i) => {
+          if (out.size >= count) return;
+          if (i === 0) out.add(b);
+          else if (i === 1) out.add(`${b}.${1 + Math.floor(Math.random() * 4)}`);
+          else if (i === 2) {
+            const d1 = 2 + Math.floor(Math.random() * 4);
+            out.add(`${b}.${d1}`);
+            if (out.size < count) out.add(`${b}.${d1}${1 + Math.floor(Math.random() * 8)}`);
+          } else {
+            out.add(`${b}.2`);
+            if (out.size < count) out.add(`${b}.19`);
+          }
+        });
+        let guard = 0;
+        while (out.size < count && guard < 160) {
+          guard += 1;
+          const roll = Math.random();
+          if (roll < 0.22) {
+            out.add(pickRandom(hundredPool));
+          } else {
+            const base = pickRandom(['120', '230', '310', '340', '450', '520', '680', '813', '911']);
+            if (roll < 0.55) {
+              out.add(`${base}.${1 + Math.floor(Math.random() * 9)}`);
+            } else if (roll < 0.82) {
+              const d1 = 1 + Math.floor(Math.random() * 8);
+              out.add(`${base}.${d1}${Math.random() < 0.5 ? '' : 1 + Math.floor(Math.random() * 9)}`);
+            } else {
+              const d1 = 1 + Math.floor(Math.random() * 5);
+              out.add(`${base}.${d1}${Math.floor(Math.random() * 9)}${1 + Math.floor(Math.random() * 9)}`);
+            }
+          }
+        }
+        return Array.from(out).slice(0, count);
+      }
       if (course === 'basic') {
         const start = pickRandom([120, 210, 320, 410, 520, 650, 710, 810, 910]);
         out.add(String(start));
@@ -4166,7 +4654,29 @@
           if (Math.random() < 0.25) out.add(String(ip));
           else out.add(`${ip}.${1 + Math.floor(Math.random() * 9)}`);
         }
-      } else if (course === 'trap') {
+      } else if (course === 'three') {
+        // 0으로 시작하는 3자리 숫자 + 소수 셋째 자리
+        const leadBases = pickDistinctSample(['004', '021', '031', '052', '082'], 2);
+        const mainLead = leadBases[1];
+        out.add(leadBases[0]);
+        out.add(mainLead);
+        const d1A = 1 + Math.floor(Math.random() * 4);
+        const d1B = d1A + 1 + Math.floor(Math.random() * 3);
+        out.add(`${mainLead}.${d1A}`);
+        out.add(`${mainLead}.${d1A}${2 + Math.floor(Math.random() * 6)}`);
+        out.add(`${mainLead}.${d1A}${Math.floor(Math.random() * 5)}${1 + Math.floor(Math.random() * 8)}`);
+        out.add(`${mainLead}.${d1B}`);
+        if (out.size < count) out.add(`${100 + Math.floor(Math.random() * 20)}`);
+        let guard = 0;
+        while (out.size < count && guard < 120) {
+          guard += 1;
+          const d1 = 1 + Math.floor(Math.random() * 8);
+          const d2 = Math.floor(Math.random() * 9);
+          const d3 = Math.random() < 0.5 ? String(1 + Math.floor(Math.random() * 9)) : '';
+          out.add(`${mainLead}.${d1}${d2}${d3}`);
+        }
+      } else {
+        // 'trap' (default): 같은 정수 안에서 소수 첫째·둘째 자리 함정 비교
         const base = pickRandom([325, 440, 512, 650, 813, 911]);
         out.add(String(base));
         const d1List = pickDistinctSample([1, 2, 3, 4, 5, 6, 7], Math.min(4, Math.ceil(count / 2)));
@@ -4189,27 +4699,47 @@
           const d2 = Math.random() < 0.5 ? '' : String(1 + Math.floor(Math.random() * 9));
           out.add(`${base}.${d1}${d2}`);
         }
-      } else {
-        // 'three': 0으로 시작하는 3자리 숫자 + 소수 셋째 자리
-        const leadBases = pickDistinctSample(['004', '021', '031', '052', '082'], 2);
-        const mainLead = leadBases[1];
-        out.add(leadBases[0]);
-        out.add(mainLead);
-        const d1A = 1 + Math.floor(Math.random() * 4);
-        const d1B = d1A + 1 + Math.floor(Math.random() * 3);
-        out.add(`${mainLead}.${d1A}`);
-        out.add(`${mainLead}.${d1A}${2 + Math.floor(Math.random() * 6)}`);
-        out.add(`${mainLead}.${d1A}${Math.floor(Math.random() * 5)}${1 + Math.floor(Math.random() * 8)}`);
-        out.add(`${mainLead}.${d1B}`);
-        if (out.size < count) out.add(`${100 + Math.floor(Math.random() * 20)}`);
-        let guard = 0;
-        while (out.size < count && guard < 120) {
-          guard += 1;
-          const d1 = 1 + Math.floor(Math.random() * 8);
-          const d2 = Math.floor(Math.random() * 9);
-          const d3 = Math.random() < 0.5 ? String(1 + Math.floor(Math.random() * 9)) : '';
-          out.add(`${mainLead}.${d1}${d2}${d3}`);
-        }
+      }
+      return Array.from(out).slice(0, count);
+    }
+
+    function generateKdcDecimalValues(mode, count) {
+      if (mode === 'd1') {
+        const base = pickRandom([325, 440, 512, 650, 813, 911]);
+        const fracs = pickDistinctSample([1, 2, 3, 4, 5, 6, 7, 8, 9], Math.max(2, count - 1)).sort((a, b) => a - b);
+        return [String(base), ...fracs.map((f) => `${base}.${f}`)];
+      }
+      if (mode === 'd2') {
+        const base = pickRandom([325, 440, 512, 650, 813, 911]);
+        const templates = [
+          `${base}`, `${base}.2`, `${base}.19`, `${base}.3`, `${base}.25`,
+          `${base}.7`, `${base}.72`, `${base}.8`
+        ];
+        return templates.slice(0, Math.max(4, Math.min(count, templates.length)));
+      }
+      if (mode === 'd3') {
+        const mainLead = pickRandom(['021', '031', '052', '082']);
+        const otherLead = mainLead === '021' ? '031' : '021';
+        const templates = [
+          '004', mainLead, `${mainLead}.3`, `${mainLead}.35`, `${mainLead}.352`,
+          `${mainLead}.4`, `${mainLead}.451`, otherLead
+        ];
+        return templates.slice(0, Math.max(4, Math.min(count, templates.length)));
+      }
+      // 'all' 또는 기본: 같은 분류 안 소수점 함정 종합
+      const base = pickRandom([325, 440, 512, 650, 813, 911]);
+      const out = new Set();
+      out.add(String(base));
+      const fracSet = new Set();
+      let guard = 0;
+      while (out.size < count && guard < 200) {
+        guard += 1;
+        const d1 = 1 + Math.floor(Math.random() * 9);
+        const len = Math.random() < 0.45 ? 1 : (Math.random() < 0.75 ? 2 : 3);
+        let frac = String(d1);
+        for (let i = 1; i < len; i++) frac += Math.floor(Math.random() * 10);
+        fracSet.add(frac);
+        out.add(`${base}.${frac}`);
       }
       return Array.from(out).slice(0, count);
     }
@@ -4554,13 +5084,32 @@
       return copy;
     }
 
+    function getCourseDef(courses, courseId) {
+      return courses.find((c) => c.id === courseId) || courses[0];
+    }
+
+    function formatIntegerPlacesHtml(numStr) {
+      const s = String(numStr).padStart(3, '0');
+      return `<span class="num-hundred">${s.slice(0, -2)}</span><span class="num-ten">${s.slice(-2, -1)}</span><span class="num-one">${s.slice(-1)}</span>`;
+    }
+
     function getDesiredCardCount(taskId, course = null) {
-      if (taskId === 'prep_jamo' && course === 'all14') return 14;
+      if (taskId === 'prep_jamo') {
+        const c = getCourseDef(PREP_JAMO_COURSES, course || 'con1');
+        return c.chars.length;
+      }
+      if (taskId === 'prep_decimal') {
+        const c = getCourseDef(PREP_DECIMAL_COURSES, course || 'dec_all');
+        if (c.fixedCount) return c.fixedCount;
+        const opts = CARD_COUNT_OPTIONS.prep_decimal;
+        if (state.kdcState && state.kdcState.taskId === taskId && state.kdcState.cardCount) {
+          return opts.includes(state.kdcState.cardCount) ? state.kdcState.cardCount : opts[0];
+        }
+        return opts[0];
+      }
       const opts = CARD_COUNT_OPTIONS[taskId];
       if (!opts) return 4;
       if (state.kdcState && state.kdcState.taskId === taskId && state.kdcState.cardCount) {
-        if (taskId === 'prep_jamo' && course === 'vowel') return Math.min(state.kdcState.cardCount, 10);
-        if (taskId === 'prep_jamo' && course === 'double') return Math.min(state.kdcState.cardCount, 12);
         return state.kdcState.cardCount;
       }
       if (taskId === 'prep_calllist' && course === 'full') return 8;
@@ -4576,38 +5125,19 @@
       const prevCourse = (state.kdcState && state.kdcState.taskId === taskId) ? state.kdcState.course : null;
 
       if (taskId === 'prep_jamo') {
-        const course = prevCourse || 'basic';
-        const cardCount = getDesiredCardCount(taskId, course);
-        let pool = [];
-        let refList = [];
-        if (course === 'all14') {
-          refList = JAMO_BASIC_14;
-          pool = JAMO_BASIC_14.slice();
-        } else if (course === 'basic') {
-          refList = JAMO_BASIC_14;
-          pool = pickDistinctSample(JAMO_BASIC_14, Math.min(cardCount, 14));
-        } else if (course === 'double') {
-          refList = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-          const pairs = [['ㄱ','ㄲ'],['ㄷ','ㄸ'],['ㅂ','ㅃ'],['ㅅ','ㅆ'],['ㅈ','ㅉ']];
-          const chosenPairs = pickDistinctSample(pairs, Math.max(2, Math.floor(cardCount / 3)));
-          const chosenSet = new Set(chosenPairs.flat());
-          const extra = refList.filter((c) => !chosenSet.has(c)).sort(() => Math.random() - 0.5);
-          for (const e of extra) {
-            if (chosenSet.size >= Math.min(cardCount, 12)) break;
-            chosenSet.add(e);
-          }
-          pool = Array.from(chosenSet);
-        } else {
-          refList = JAMO_VOWEL_10;
-          pool = pickDistinctSample(JAMO_VOWEL_10, Math.min(cardCount, 10));
-        }
+        const courseObj = getCourseDef(PREP_JAMO_COURSES, prevCourse || 'con1');
+        const course = courseObj.id;
+        const pool = courseObj.chars.slice();
+        const refList = courseObj.chars.slice();
         const sorted = pool.slice().sort(compareHangulChar).map((ch, i) => ({
           id: `pj_${i}`, ch, name: JAMO_NAMES[ch] || ch,
-          color: course === 'vowel' ? '#15803d' : (['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'].includes(ch) ? '#7c3aed' : '#2563eb')
+          color: ['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'].includes(ch)
+            ? '#7c3aed'
+            : (JAMO_VOWEL_10.includes(ch) ? '#15803d' : '#2563eb')
         }));
         const items = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, course, cardCount: sorted.length, refList, items, sorted,
+          taskId, course, courseHint: courseObj.hint || '', cardCount: sorted.length, refList, items, sorted,
           slots: Array(sorted.length).fill(null),
           selectedBookId: items[0].id,
           showGuide: state.practiceMode !== 'practicum',
@@ -4630,16 +5160,17 @@
           wrongSlots: []
         };
       } else if (taskId === 'prep_decimal') {
-        const course = prevCourse || 'trap';
+        const courseObj = getCourseDef(PREP_DECIMAL_COURSES, prevCourse || 'dec_all');
+        const course = courseObj.id;
         const cardCount = getDesiredCardCount(taskId, course);
-        const rawNums = generateProceduralDecimals(course, cardCount);
-        const maxDec = Math.max(2, ...rawNums.map((s) => (s.split('.')[1] || '').length));
+        const rawNums = generateProceduralDecimals(course, cardCount).slice(0, cardCount);
+        const maxDec = Math.max(0, ...rawNums.map((s) => (s.split('.')[1] || '').length));
         const sorted = rawNums.slice().sort(compareDecimalText).map((numStr, i) => ({
           id: `pd_${i}`, numStr, maxDec
         }));
         const items = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, course, cardCount: sorted.length, maxDec, items, sorted,
+          taskId, course, courseHint: courseObj.hint || '', cardCount: sorted.length, maxDec, items, sorted,
           slots: Array(sorted.length).fill(null),
           selectedBookId: items[0].id,
           showDecimalGuide: state.practiceMode !== 'practicum',
@@ -4693,12 +5224,33 @@
           selectedBookId: books[0].id
         };
       } else if (taskId === 'kdc_3') {
+        const prevMode = (state.kdcState && state.kdcState.taskId === 'kdc_3' && state.kdcState.mode) ? state.kdcState.mode : 'h100';
+        const mode = KDC3_COURSES.some((c) => c.id === prevMode) ? prevMode : 'h100';
         const cardCount = getDesiredCardCount(taskId);
-        const generated = generateProceduralBooks('int3', cardCount);
+        let generated = [];
+        if (mode === 'h100') {
+          const pool = ['100','200','300','400','500','600','700','800','900'];
+          const n = Math.min(cardCount, pool.length);
+          const startIdx = Math.floor(Math.random() * (pool.length - n + 1));
+          generated = pool.slice(startIdx, startIdx + n).map((v) => generateBookMeta(Math.floor(Number(v) / 100) * 100, v));
+        } else if (mode === 'tens') {
+          const hundreds = pickDistinctSample([100, 200, 300, 400, 500, 600, 700, 800, 900], 2);
+          const vals = new Set();
+          let guard = 0;
+          while (vals.size < cardCount && guard < 240) {
+            guard += 1;
+            const h = pickRandom(hundreds);
+            const v = String(h + Math.floor(Math.random() * 10) * 10 + Math.floor(Math.random() * 10));
+            if (v !== String(h)) vals.add(v);
+          }
+          generated = Array.from(vals).map((v) => generateBookMeta(Math.floor(Number(v) / 100) * 100, v));
+        } else {
+          generated = generateProceduralBooks('int3', cardCount);
+        }
         const sorted = generated.sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k3_${i}` }));
         const books = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, cardCount: sorted.length,
+          taskId, mode, cardCount: sorted.length,
           books,
           sorted,
           slots: Array(sorted.length).fill(null),
@@ -4706,12 +5258,19 @@
           wrongSlots: []
         };
       } else if (taskId === 'kdc_4') {
+        const prevMode = (state.kdcState && state.kdcState.taskId === 'kdc_4' && state.kdcState.mode) ? state.kdcState.mode : 'd1';
+        const mode = KDC4_COURSES.some((c) => c.id === prevMode) ? prevMode : 'd1';
         const cardCount = getDesiredCardCount(taskId);
-        const generated = generateProceduralBooks('dec', cardCount);
+        const values = generateKdcDecimalValues(mode, cardCount);
+        const generated = values.map((v) => {
+          const grp = Math.floor((parseFloat(v) || 0) / 100) * 100;
+          return generateBookMeta(grp, v);
+        });
+        const maxDec = Math.max(1, ...generated.map((b) => (String(b.kdcText).split('.')[1] || '').length));
         const sorted = generated.sort(cmpKdcBook).map((b, i) => ({ ...b, id: `k4_${i}` }));
         const books = shuffleDistinct(sorted);
         state.kdcState = {
-          taskId, cardCount: sorted.length,
+          taskId, mode, maxDec, cardCount: sorted.length,
           books,
           sorted,
           slots: Array(sorted.length).fill(null),
@@ -4909,11 +5468,12 @@
         `;
       }
       if (state.taskId === 'prep_decimal') {
+        const subTxt = String(item.numStr).includes('.') ? '소수 비교' : '큰 수 비교';
         return `
           <div class="prep-num-card ${selected ? 'selected' : ''}" data-book-id="${item.id}" data-kdc-drag="1"
                role="button" tabindex="0" aria-label="${item.numStr}">
             <div class="prep-num-main">${item.numStr}</div>
-            <div class="prep-sub">소수 비교</div>
+            <div class="prep-sub">${subTxt}</div>
           </div>
         `;
       }
@@ -4957,11 +5517,128 @@
       `;
     }
 
+    function initEtiquetteRound() {
+      state.stepIndex = 0;
+      state.craft = { mistakes: [], log: [] };
+      const quizItems = ETIQUETTE_RULES.map((r) => ({
+        ruleId: r.id, emoji: r.emoji, title: r.title,
+        situation: r.quiz.situation,
+        options: r.quiz.options.slice().sort(() => Math.random() - 0.5)
+      })).sort(() => Math.random() - 0.5);
+      state.kdcState = {
+        taskId: 'etiquette',
+        phase: 'explore',
+        activeRule: null,
+        explored: [],
+        quizItems,
+        quizIdx: 0
+      };
+    }
+
+    function startEtiquetteQuiz() {
+      const ks = state.kdcState;
+      if (!ks || !isEtiquetteTask()) return;
+      if (ks.explored.length < ETIQUETTE_RULES.length) {
+        sndHint();
+        const msg = '먼저 약속 카드를 모두 눌러 살펴본 뒤 상황 퀴즈를 시작해요!';
+        showGuidance(msg, '💡', false, true);
+        speakKorean(msg, true);
+        return;
+      }
+      ks.phase = 'quiz';
+      state.stepIndex = 1;
+      playTone(784, 0.1, 'sine', 0.05);
+      renderUI();
+      const q = ks.quizItems[ks.quizIdx];
+      if (q) {
+        showGuidance(`상황 퀴즈 ${ks.quizIdx + 1}: ${q.situation}`, q.emoji, false);
+        speakKorean(q.situation, true);
+      }
+    }
+
+    function renderEtiquetteStripHtml() {
+      return `
+        <div class="kdc-topbar-strip">
+          <span style="font-size:12px;font-weight:900;color:#166534;white-space:nowrap">🤝 도서관 약속 · 사서 보조 안전</span>
+          <span style="font-size:11.5px;font-weight:800;color:#5b4d3f;white-space:nowrap">도서관 이용·예절 교육 영상의 약속을 카드와 퀴즈로 익혀요!</span>
+        </div>
+      `;
+    }
+
+    function renderEtiquetteBodyHtml(ks) {
+      const total = ETIQUETTE_RULES.length;
+      const exploredCount = ks.explored.length;
+      const allExplored = exploredCount >= total;
+      const phaseTabs = `
+        <div class="kdc-course-tabs">
+          <button type="button" class="kdc-course-btn ${ks.phase === 'explore' ? 'active' : ''}" data-etq-phase="explore">👀 약속 카드 (${exploredCount}/${total})</button>
+          <button type="button" class="kdc-course-btn ${ks.phase === 'quiz' ? 'active' : ''}" data-etq-phase="quiz">🎯 상황 퀴즈 (${Math.min(ks.quizIdx, ks.quizItems.length)}/${ks.quizItems.length})</button>
+        </div>
+      `;
+      if (ks.phase === 'quiz') {
+        const q = ks.quizItems[ks.quizIdx];
+        if (!q) {
+          return `<div class="kdc-main-board">${phaseTabs}<div class="kdc-helper-panel">모든 상황 퀴즈를 완료했어요!</div></div>`;
+        }
+        const pct = Math.round((ks.quizIdx / ks.quizItems.length) * 100);
+        return `
+          <div class="kdc-main-board">
+            <div class="kdc-controls-row">${phaseTabs}</div>
+            <div class="etq-quiz-card">
+              <div class="etq-quiz-emoji">${q.emoji}</div>
+              <div class="etq-quiz-step">상황 퀴즈 ${ks.quizIdx + 1} / ${ks.quizItems.length} · ${q.title}</div>
+              <div class="etq-question">${q.situation}</div>
+              <div class="etq-options">
+                ${q.options.map((op, idx) => `
+                  <button type="button" class="etq-option-btn" data-etq-opt="${idx}">
+                    <span class="etq-option-num">${idx + 1}</span>
+                    <span>${op.text}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="etq-progress-bar"><div class="etq-progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="kdc-main-board">
+          <div class="kdc-controls-row">
+            ${phaseTabs}
+            <span class="kdc-count-label">약속 카드를 하나씩 눌러 확인해요 (${exploredCount}/${total})</span>
+          </div>
+          <div class="etq-grid">
+            ${ETIQUETTE_RULES.map((r) => {
+              const isExp = ks.explored.includes(r.id);
+              const isAct = ks.activeRule === r.id;
+              return `
+                <button type="button" class="etq-card ${isExp ? 'explored' : ''} ${isAct ? 'active' : ''}" data-etq-card="${r.id}">
+                  <span class="etq-emoji">${r.emoji}</span>
+                  <strong>${isExp ? '✓ ' : ''}${r.title}</strong>
+                  <p>${r.desc}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${allExplored ? `<div style="text-align:center;padding:4px 0"><button type="button" class="primary-action-btn" id="etqStartQuizBtn">🎯 상황 퀴즈 시작하기</button></div>` : ''}
+          <div style="font-size:11.5px;font-weight:800;color:#64748b;text-align:center;line-height:1.5">
+            참고 영상: 도서관 이용 방법·예절 교육 영상, 시청자미디어재단 「도서관 사서 보조의 하루」, 서울남부교육지원청 「더 북 리더」
+          </div>
+        </div>
+      `;
+    }
+
     function renderKdcWorkspace() {
       const ws = document.getElementById('kdcWorkspace');
       const ks = state.kdcState;
       if (!ws || !ks) return;
       let bodyHtml = '';
+
+      if (isEtiquetteTask()) {
+        ws.innerHTML = renderEtiquetteStripHtml() + renderEtiquetteBodyHtml(ks);
+        bindKdcWorkspaceEvents(ws);
+        return;
+      }
 
       const renderCountGroupHtml = (taskId, currentCount) => {
         const opts = CARD_COUNT_OPTIONS[taskId];
@@ -5018,12 +5695,17 @@
         else if (state.taskId === 'prep_decimal') courses = PREP_DECIMAL_COURSES;
         else courses = PREP_CALLLIST_COURSES;
 
+        const showCountGroup = state.taskId === 'prep_jamo'
+          ? false
+          : (state.taskId === 'prep_decimal'
+            ? !getCourseDef(PREP_DECIMAL_COURSES, ks.course).fixedCount
+            : true);
         const courseTabsHtml = `
           <div class="kdc-controls-row">
             <div class="kdc-course-tabs">
               ${courses.map((c) => `<button type="button" class="kdc-course-btn ${ks.course === c.id ? 'active' : ''}" data-prep-course="${c.id}">${c.label}</button>`).join('')}
             </div>
-            ${renderCountGroupHtml(state.taskId, ks.slots.length)}
+            ${showCountGroup ? renderCountGroupHtml(state.taskId, ks.slots.length) : ''}
           </div>
         `;
 
@@ -5033,6 +5715,7 @@
           helperHtml = `
             <div class="kdc-helper-panel">
               <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">🔤 자모 순서 기준표 (왼쪽이 먼저예요!)</div>
+              ${ks.courseHint ? `<div style="font-size:12px;font-weight:800;color:#334155;text-align:center">💡 ${ks.courseHint}</div>` : ''}
               <div class="kdc-hangul-row">
                 ${ks.refList.map((c) => `<span class="kdc-hg-pill ${c === selCh ? 'active' : ''}">${c}</span>`).join('')}
               </div>
@@ -5047,16 +5730,32 @@
             </div>
           `;
         } else if (state.taskId === 'prep_decimal' && ks.showDecimalGuide) {
-          helperHtml = `
-            <div class="kdc-helper-panel">
-              <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">
-                📐 소수점 자릿수 줄 맞추기 (빈 자리는 0을 채워 비교해요! 예: .2 = .20)
+          const decimalHint = ks.courseHint || '';
+          if (ks.maxDec === 0) {
+            helperHtml = `
+              <div class="kdc-helper-panel">
+                <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">
+                  📐 100단위·정수 자리 비교 (백의 자리 → 십의 자리 → 일의 자리 순서로 큰 수를 찾아요!)
+                </div>
+                ${decimalHint ? `<div style="font-size:12px;font-weight:800;color:#334155;text-align:center">💡 ${decimalHint}</div>` : ''}
+                <div class="kdc-decimal-rows">
+                  ${ks.items.map((it) => `<div class="kdc-dec-item">${formatIntegerPlacesHtml(it.numStr)}</div>`).join('')}
+                </div>
               </div>
-              <div class="kdc-decimal-rows">
-                ${ks.items.map((it) => `<div class="kdc-dec-item">${formatDecimalAlignedHtml(it.numStr, ks.maxDec)}</div>`).join('')}
+            `;
+          } else {
+            helperHtml = `
+              <div class="kdc-helper-panel">
+                <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">
+                  📐 소수점 자릿수 줄 맞추기 (빈 자리는 0을 채워 비교해요! 예: .2 = .20)
+                </div>
+                ${decimalHint ? `<div style="font-size:12px;font-weight:800;color:#334155;text-align:center">💡 ${decimalHint}</div>` : ''}
+                <div class="kdc-decimal-rows">
+                  ${ks.items.map((it) => `<div class="kdc-dec-item">${formatDecimalAlignedHtml(it.numStr, ks.maxDec)}</div>`).join('')}
+                </div>
               </div>
-            </div>
-          `;
+            `;
+          }
         }
 
         const isMultiTier = ks.slots.length >= 8;
@@ -5215,13 +5914,27 @@
         const trayBooks = ks.books.filter((b) => !placedIds.has(b.id));
         const selectedBook = ks.books.find((b) => b.id === ks.selectedBookId) || null;
         const selInitial = selectedBook && selectedBook.author ? getFirstConsonant(selectedBook.author) : '';
+        let modeTabsHtml = '';
+        if (state.taskId === 'kdc_3') {
+          modeTabsHtml = `<div class="kdc-course-tabs">${KDC3_COURSES.map((c) => `<button type="button" class="kdc-course-btn ${ks.mode === c.id ? 'active' : ''}" data-kdc3-mode="${c.id}">${c.label}</button>`).join('')}</div>`;
+        } else if (state.taskId === 'kdc_4') {
+          modeTabsHtml = `<div class="kdc-course-tabs">${KDC4_COURSES.map((c) => `<button type="button" class="kdc-course-btn ${ks.mode === c.id ? 'active' : ''}" data-kdc4-mode="${c.id}">${c.label}</button>`).join('')}</div>`;
+        }
         let helperHtml = '';
-        if (state.taskId === 'kdc_4' && ks.showDecimalGuide) {
+        if (state.taskId === 'kdc_3' && ks.showCountGuide !== false) {
           helperHtml = `
             <div class="kdc-helper-panel">
-              <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">🔍 소수점 자릿수 비교 힌트 (파란색 소수 첫째 자리 → 노란색 둘째 자리 순으로 비교!)</div>
+              <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">
+                📐 3자리 정수 비교: ${ks.mode === 'h100' ? '100단위(백의 자리)부터 보고, 100 → 200 → 300 순서로 커져요!' : (ks.mode === 'tens' ? '백의 자리가 같으면 십의 자리 → 일의 자리를 비교해요!' : '작은 수부터 차례대로 비교해요!')}
+              </div>
+            </div>
+          `;
+        } else if (state.taskId === 'kdc_4' && ks.showDecimalGuide) {
+          helperHtml = `
+            <div class="kdc-helper-panel">
+              <div style="font-size:12px;font-weight:900;color:#0369a1;text-align:center">🔍 소수점 자릿수 비교 힌트 (파란색 소수 첫째 자리 → 노란색 둘째 자리 → 보라색 셋째 자리 순으로 비교!)</div>
               <div class="kdc-decimal-rows">
-                ${ks.books.map((b) => `<div class="kdc-dec-item">${b.title}: ${formatDecimalAlignedHtml(b.kdcText)}</div>`).join('')}
+                ${ks.books.map((b) => `<div class="kdc-dec-item">${b.title}: ${formatDecimalAlignedHtml(b.kdcText, ks.maxDec || 2)}</div>`).join('')}
               </div>
             </div>
           `;
@@ -5236,7 +5949,7 @@
           `;
         }
         const shelfTitle = state.taskId === 'kdc_3'
-          ? '🔢 3자리 정수 서가 (작은 숫자 → 큰 숫자 순서)'
+          ? (ks.mode === 'h100' ? '🔢 100단위 정수 서가 (100 → 200 → ... → 900)' : (ks.mode === 'tens' ? '🔢 10단위 정수 서가 (백→십→일 자리 비교)' : '🔢 3자리 정수 서가 (작은 숫자 → 큰 숫자 순서)'))
           : (state.taskId === 'kdc_4' ? '🔬 소수점 비교 서가 (작은 숫자 → 큰 숫자 순서)' : '🔤 도서기호(저자·저작기호) 가나다순 서가 (ㄱ → ㅎ)');
 
         const kdcSlotsHtml = ks.slots.length >= 8
@@ -5269,6 +5982,7 @@
 
         bodyHtml = `
           <div class="kdc-main-board ${ks.slots.length >= 8 ? 'is-dense' : ''}">
+            ${modeTabsHtml ? `<div class="kdc-controls-row">${modeTabsHtml}</div>` : ''}
             <div class="kdc-controls-row">
               ${renderCountGroupHtml(state.taskId, ks.slots.length)}
             </div>
@@ -5653,7 +6367,7 @@
         completeCurrentTask({
           stars: Math.max(1, 3 - Math.min(2, state.craft.mistakes.length)),
           checks: [
-            { ok: true, text: `소수점 포함 숫자 ${ks.sorted.length}개 오름차순 정렬 완료` },
+            { ok: true, text: ks.maxDec === 0 ? `100단위·정수 숫자 ${ks.sorted.length}개 오름차순 정렬 완료` : `소수점 포함 숫자 ${ks.sorted.length}개 오름차순 정렬 완료` },
             { ok: state.craft.mistakes.length === 0, text: state.craft.mistakes.length === 0 ? '자릿수 비교 완벽 성공!' : `수정 ${state.craft.mistakes.length}회 후 완료` }
           ]
         });
@@ -5738,6 +6452,72 @@
     }
 
     function bindKdcWorkspaceEvents(ws) {
+      if (isEtiquetteTask()) {
+        const ksEtq = state.kdcState;
+        ws.querySelectorAll('[data-etq-phase]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sndClick();
+            if (btn.dataset.etqPhase === 'quiz') {
+              startEtiquetteQuiz();
+            } else {
+              ksEtq.phase = 'explore';
+              state.stepIndex = 0;
+              renderUI();
+            }
+          });
+        });
+        const quizBtn = ws.querySelector('#etqStartQuizBtn');
+        if (quizBtn) quizBtn.addEventListener('click', () => { sndClick(); startEtiquetteQuiz(); });
+        ws.querySelectorAll('[data-etq-card]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const rule = ETIQUETTE_RULES.find((r) => r.id === card.dataset.etqCard);
+            if (!rule) return;
+            sndClick();
+            ksEtq.activeRule = rule.id;
+            if (!ksEtq.explored.includes(rule.id)) ksEtq.explored.push(rule.id);
+            if (ksEtq.explored.length >= ETIQUETTE_RULES.length) state.stepIndex = 1;
+            const msg = `${rule.emoji} ${rule.title}: ${rule.desc}`;
+            renderUI();
+            showGuidance(msg, rule.emoji, false);
+            speakKorean(msg, true);
+          });
+        });
+        ws.querySelectorAll('[data-etq-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const q = ksEtq.quizItems[ksEtq.quizIdx];
+            if (!q) return;
+            const op = q.options[Number(btn.dataset.etqOpt)];
+            if (!op) return;
+            if (!op.ok) {
+              sndHint();
+              btn.classList.remove('wrong-shake'); void btn.offsetWidth; btn.classList.add('wrong-shake');
+              recordMistake(op.feedback);
+              showGuidance(op.feedback, '💡', false, true);
+              speakKorean(op.feedback, true);
+              return;
+            }
+            playCartPlace();
+            ksEtq.quizIdx += 1;
+            if (ksEtq.quizIdx >= ksEtq.quizItems.length) {
+              completeCurrentTask({
+                stars: Math.max(1, 3 - Math.min(2, state.craft.mistakes.length)),
+                checks: [
+                  { ok: true, text: `도서관 약속 카드 ${ETIQUETTE_RULES.length}개 살펴보기 완료` },
+                  { ok: true, text: `도서관 이용·사서 보조 안전 상황 퀴즈 ${ksEtq.quizItems.length}문항 완료` },
+                  { ok: state.craft.mistakes.length === 0, text: state.craft.mistakes.length === 0 ? '모든 상황에서 알맞은 행동을 한 번에 골랐어요!' : `힌트 확인 ${state.craft.mistakes.length}회 후 바른 행동 완료` }
+                ]
+              });
+              return;
+            }
+            renderUI();
+            const nextQ = ksEtq.quizItems[ksEtq.quizIdx];
+            showGuidance(`정답이에요! 상황 퀴즈 ${ksEtq.quizIdx + 1}: ${nextQ.situation}`, nextQ.emoji, false);
+            speakKorean(nextQ.situation, true);
+          });
+        });
+        return;
+      }
+
       ws.querySelectorAll('[data-kdc-jump]').forEach((btn) => {
         btn.addEventListener('click', () => {
           sndClick();
@@ -5752,8 +6532,6 @@
         btn.addEventListener('click', () => {
           sndClick();
           ks.course = btn.dataset.prepCourse;
-          if (state.taskId === 'prep_jamo' && ks.course === 'all14') ks.cardCount = 14;
-          else if (state.taskId === 'prep_jamo' && ks.cardCount === 14) ks.cardCount = 6;
           initKdcRound(state.taskId);
           renderUI();
         });
@@ -5764,10 +6542,6 @@
           sndClick();
           const n = Number(btn.dataset.kdcCount);
           ks.cardCount = n;
-          if (state.taskId === 'prep_jamo') {
-            if (n === 14 && ks.course !== 'all14') ks.course = 'basic';
-            if (n < 14 && ks.course === 'all14') ks.course = 'basic';
-          }
           initKdcRound(state.taskId);
           renderUI();
         });
@@ -5778,6 +6552,24 @@
           sndClick();
           ks.mode = btn.dataset.kdc2Mode;
           initKdcRound('kdc_2');
+          renderUI();
+        });
+      });
+
+      ws.querySelectorAll('[data-kdc3-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sndClick();
+          ks.mode = btn.dataset.kdc3Mode;
+          initKdcRound('kdc_3');
+          renderUI();
+        });
+      });
+
+      ws.querySelectorAll('[data-kdc4-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sndClick();
+          ks.mode = btn.dataset.kdc4Mode;
+          initKdcRound('kdc_4');
           renderUI();
         });
       });
@@ -6003,7 +6795,7 @@
 
       drawer.innerHTML =
         `<div class="task-drawer-section">` +
-          `<div class="task-drawer-badge prep">🌱 청구기호 사전 기초 (자모 ㄱ~ㅎ · 초중종성 · 소수점 · 다수 나열)</div>` +
+          `<div class="task-drawer-badge prep">🌱 청구기호 사전 기초 (자모 ㄱ~ㅎ·ㅏ~ㅣ 8단계 · 100단위·소수점 8단계 · 초중종성 · 다수 나열)</div>` +
           `<div class="task-grid">${renderCards(PREP_TASK_ORDER)}</div>` +
         `</div>` +
         `<div class="task-drawer-section">` +
@@ -6011,7 +6803,7 @@
           `<div class="task-grid">${renderCards(KDC_TASK_ORDER)}</div>` +
         `</div>` +
         `<div class="task-drawer-section">` +
-          `<div class="task-drawer-badge job">🛠️ 도서관 사서 현장 직무 (3D 책 옮기기·스캔 실습 4종)</div>` +
+          `<div class="task-drawer-badge job">🛠️ 도서관 예절·사서 보조 직무 (약속 카드·3D 라벨·배가·스캔 실습 5종)</div>` +
           `<div class="task-grid">${renderCards(JOB_TASK_ORDER)}</div>` +
         `</div>`;
       drawer.querySelectorAll('.task-card-btn').forEach((btn) => {
@@ -6082,14 +6874,16 @@
 
     function renderPracticumStatus() {
       const bar = document.getElementById('practicumStatusBar');
-      if (state.practiceMode !== 'practicum' || isKdcTask()) { bar.classList.add('hidden'); return; }
+      if (state.practiceMode !== 'practicum' || isWorkspaceTask()) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
       const rd = state.roundData;
       let pills = '';
       if (state.taskId === 'label') {
         pills =
+          `<span class="prac-pill">🔎 상태: ${rd.inspected ? '확인✓' : '대기'}</span>` +
           `<span class="prac-pill">📖 책: ${rd.bookPlaced ? '놓음✓' : '대기'}</span>` +
-          `<span class="prac-pill">🔍 바코드: ${rd.barcodeDone ? '완료✓' : '미완료'}</span>` +
+          `<span class="prac-pill">💮 장서인: ${rd.stampDone ? '완료✓' : '대기'}</span>` +
+          `<span class="prac-pill">🔖 바코드: ${rd.barcodeDone ? '완료✓' : '미완료'}</span>` +
           `<span class="prac-pill">🏷️ 청구기호: ${rd.labelDone ? '완료✓' : '미완료'}</span>` +
           `<span class="prac-pill">✨ 보호필름: ${rd.keeperDone ? '완료✓' : '미완료'}</span>`;
       } else if (state.taskId === 'sort') {
@@ -6117,6 +6911,44 @@
     function renderActionBar() {
       const bar = document.getElementById('actionBar');
       bar.innerHTML = '';
+      if (isEtiquetteTask()) {
+        const ks = state.kdcState || {};
+        const etqButtons = [];
+        if (ks.phase !== 'quiz') {
+          etqButtons.push({ id: 'etq_start_quiz', emoji: '🎯', label: '상황 퀴즈 시작', highlightOverride: (ks.explored || []).length >= ETIQUETTE_RULES.length });
+        } else {
+          etqButtons.push({ id: 'etq_show_cards', emoji: '👀', label: '약속 카드 보기' });
+        }
+        etqButtons.push({ id: 'etq_reset', emoji: '🔄', label: '처음부터' });
+        etqButtons.push({ id: 'etq_to_label', emoji: '🏷️', label: '1. 라벨 작업으로' });
+        etqButtons.forEach((b) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'tool-btn' + (b.highlightOverride ? ' highlighted' : '');
+          el.innerHTML = `<span>${b.emoji}</span><span>${b.label}</span>`;
+          el.addEventListener('click', () => {
+            if (b.id === 'etq_start_quiz') {
+              sndClick();
+              startEtiquetteQuiz();
+            } else if (b.id === 'etq_show_cards') {
+              sndClick();
+              ks.phase = 'explore';
+              state.stepIndex = 0;
+              renderUI();
+              showGuidance('도서관 약속 카드를 다시 눌러 확인해 보세요!', '👀', false);
+            } else if (b.id === 'etq_reset') {
+              sndClick();
+              resetTaskSession();
+            } else if (b.id === 'etq_to_label') {
+              sndClick();
+              state.taskId = 'label';
+              resetTaskSession();
+            }
+          });
+          bar.appendChild(el);
+        });
+        return;
+      }
       if (isKdcTask()) {
         const ks = state.kdcState || {};
         const kdcButtons = [];
@@ -6228,8 +7060,10 @@
       if (state.taskId === 'label') {
         const rd = state.roundData;
         buttons = [
+          { id: 'inspect_book', emoji: '🔎', label: '도서 상태 확인', done: rd.inspected },
           { id: 'place_book', emoji: '📖', label: '책 놓기', done: rd.bookPlaced },
-          { id: 'barcode', emoji: '🔍', label: '바코드 붙이기', done: rd.barcodeDone },
+          { id: 'stamp', emoji: '💮', label: '장서인 도장', done: rd.stampDone },
+          { id: 'barcode', emoji: '🔖', label: '바코드 붙이기', done: rd.barcodeDone },
           { id: 'call_label', emoji: '🏷️', label: '청구기호 라벨', done: rd.labelDone },
           { id: 'keeper', emoji: '✨', label: '보호필름(키퍼)', done: rd.keeperDone },
           { id: 'to_cart', emoji: '🛒', label: '북트럭에 옮기기', done: rd.cartDone }
@@ -6263,6 +7097,7 @@
           { id: 'scan_card', emoji: '💳', label: '회원증 스캔', done: rd.cardScanned },
           { id: 'scan_checkout', emoji: '📘', label: '대출 도서 스캔', done: rd.checkoutScanned },
           { id: 'scan_return', emoji: '📕', label: '반납 도서 스캔', done: rd.returnScanned },
+          { id: 'check_return', emoji: '🔎', label: '반납 상태 확인', done: rd.returnChecked },
           { id: 'put_tray', emoji: '📥', label: '반납 트레이 정리', done: rd.trayPlaced }
         ];
       }
@@ -6347,7 +7182,7 @@
 
       updateBookInfoChip();
 
-      if (isKdcTask()) {
+      if (isWorkspaceTask()) {
         document.getElementById('bookInfoChip').classList.add('hidden');
         renderKdcWorkspace();
         if (state.craft.mistakes.length === 0 && step) {
@@ -6412,7 +7247,7 @@
       state.craft = { mistakes: [], log: [] };
       document.getElementById('completeModal').classList.add('hidden');
 
-      const kdcMode = isKdcTask();
+      const kdcMode = isWorkspaceTask();
       const canvasEl = document.getElementById('canvasContainer');
       const kdcWs = document.getElementById('kdcWorkspace');
       const fBtn = document.getElementById('focusStepBtn');
@@ -6425,11 +7260,13 @@
       if (hudSub) hudSub.classList.toggle('hidden', kdcMode);
       if (fBtn) fBtn.classList.toggle('hidden', kdcMode);
       if (rBtn) rBtn.classList.toggle('hidden', kdcMode);
-      if (qBtn) qBtn.classList.toggle('active', kdcMode && !isPrepTask());
+      if (qBtn) qBtn.classList.toggle('active', isKdcTask() && !isPrepTask());
       if (pBtn) pBtn.classList.toggle('active', isPrepTask());
 
       clearTaskScene();
-      if (kdcMode) {
+      if (isEtiquetteTask()) {
+        initEtiquetteRound();
+      } else if (isKdcTask()) {
         initKdcRound(state.taskId);
       } else if (state.taskId === 'label') buildLabelScene();
       else if (state.taskId === 'sort') buildSortScene();
@@ -6671,7 +7508,8 @@
       camera.fov = getResponsiveFov();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      if (aaaPipeline) aaaPipeline.setSize(w, h);
+      else renderer.setSize(w, h);
     }
     window.addEventListener('resize', syncStageViewport);
     if (typeof ResizeObserver === 'function') {
@@ -6731,8 +7569,15 @@
       if (highlightBeacon.visible) {
         highlightBeacon.position.y = highlightBeacon.userData.baseY + Math.sin(now * 0.006) * 0.038;
       }
+      libMotes.setVisible(!state.slowPace);
+      libMotes.update(now * 0.001);
       controls.update();
-      renderer.render(scene, camera);
+      if (aaaPipeline) {
+        aaaPipeline.setLowStimulation(Boolean(state.slowPace));
+        aaaPipeline.render();
+      } else {
+        renderer.render(scene, camera);
+      }
     }
 
     try {

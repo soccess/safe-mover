@@ -52,6 +52,7 @@
           <button id="resetCamBtn" class="pill-btn" title="카페 전체 보기">🎥 전체</button>
           <button id="hudCollapseBtn" class="pill-btn active" aria-expanded="true" title="순서표 접기/펼치기">📋 순서</button>
           <button id="fullscreenBtn" class="pill-btn fs-pill" title="전체화면 켜기/끄기">⛶ 전체화면</button>
+          <button id="shiftCourseBtn" class="pill-btn shift-pill" title="출근·오픈·손님 응대·마감 근무 코스 열기">🧑‍🍳 근무 코스</button>
           <button id="quickBreakBtn" class="pill-btn" title="잠깐 쉬기">🌿 쉼</button>
           <button id="settingsToggleBtn" class="pill-btn" aria-expanded="false" aria-controls="settingsPopover" title="설정 열기">⚙️</button>
           <button id="kioskOrdersBtn" class="pill-btn kiosk-orders-btn" aria-expanded="false" aria-controls="kioskOrderDrawer" title="키오스크에서 들어온 주문 목록 보기">🧾 주문서 <span id="kioskOrderCountBadge" class="ko-count-badge">0</span></button>
@@ -138,9 +139,31 @@
           <div id="practicumReport" class="practicum-report hidden"></div>
           <div class="complete-actions">
             <button id="nextDrinkBtn" class="primary-action-btn">✨ 한 잔 더 만들기</button>
+            <button id="continueShiftDayBtn" class="secondary-action-btn hidden">🧑‍🍳 근무 코스 계속하기</button>
             <button id="nextOrderDrinkBtn" class="secondary-action-btn hidden">🧾 다음 주문 확인하기</button>
             <a id="goKioskBtn" class="secondary-action-btn" href="../kiosk/index.html">🛒 키오스크에서 주문·결제하기</a>
           </div>
+        </div>
+      </div>
+
+      <!-- 바리스타 근무 코스 시트 -->
+      <div id="shiftCourseModal" class="shift-modal hidden" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+        <div class="shift-card">
+          <header class="sc-header">
+            <div class="sc-title-wrap">
+              <span class="sc-kicker">🧑‍🍳 바리스타 하루 근무</span>
+              <h2 id="scTitle">근무 코스를 골라요</h2>
+            </div>
+            <div class="sc-head-actions">
+              <button type="button" id="scVoiceBtn" class="sc-mini-btn" title="안내 읽어주기 켜기/끄기">🔊 읽어주기: 꺼짐</button>
+              <button type="button" id="scEasyBtn" class="sc-mini-btn" title="쉬운 말로 보기">📖 쉬운 말: 꺼짐</button>
+              <button type="button" id="scHintBtn" class="sc-mini-btn active" title="알맞은 선택지를 부드럽게 강조">💡 힌트 강조: 켜짐</button>
+              <button type="button" id="scCloseBtn" class="sc-close" aria-label="근무 코스 닫기">✕</button>
+            </div>
+          </header>
+          <nav id="scTabs" class="sc-tabs" aria-label="근무 코스 선택"></nav>
+          <div id="scSummaryBadge" class="sc-summary-badge"></div>
+          <div id="scBody" class="sc-body"></div>
         </div>
       </div>
     </main>
@@ -164,5 +187,6 @@
 
   <script src="../assets/d1_client.js"></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="shift_course.js"></script>
 </body>
 </html>

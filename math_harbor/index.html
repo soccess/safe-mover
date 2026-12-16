@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070d28">
+  <title>수빛 항구 — 넘버 아일랜드 수 감각 탐험</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b1540'/><path d='M12 46c6-4 10 4 16 0s10 4 16 0 8 3 8 3v6H12z' fill='%2338bdf8'/><path d='M28 42h8l-2-24h-4z' fill='%23fff3e0'/><rect x='25' y='13' width='14' height='9' rx='2' fill='%23ffe08a'/><path d='M28 10h8l-4-6z' fill='%23f472b6'/><path d='M25 17L4 9v9z' fill='%23ffe9a8' opacity='.7'/></svg>">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <div id="app">
+    <!-- 상단 아케이드 HUD -->
+    <header id="hud" aria-label="수빛 항구 메뉴">
+      <div class="hud-left">
+        <a class="hud-btn home-link" href="../index.html" title="학습 게임 모음으로">🏠 <span class="hud-label">목록</span></a>
+        <div class="brand">
+          <span class="brand-star" aria-hidden="true">✦</span>
+          <span class="brand-name">수빛 항구</span>
+          <span class="brand-sub">넘버 아일랜드 수 감각 탐험</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="star-wallet" title="지금까지 모은 별빛">⭐ <b id="hudStars">0</b><span>/ 54</span></div>
+        <button type="button" class="hud-btn toggle" id="btnMusic" aria-pressed="true" title="배경 음악 켜기/끄기">🎵 <span class="hud-label">음악</span></button>
+        <button type="button" class="hud-btn toggle" id="btnSfx" aria-pressed="true" title="효과음 켜기/끄기">🔔 <span class="hud-label">소리</span></button>
+        <button type="button" class="hud-btn toggle" id="btnVoice" aria-pressed="true" title="음성 안내 켜기/끄기">🗣️ <span class="hud-label">음성</span></button>
+        <button type="button" class="hud-btn" id="btnSettings" title="저자극·큰글자 설정">⚙️ <span class="hud-label">설정</span></button>
+        <button type="button" class="hud-btn" id="btnHelp" title="도움말과 배움 자료">❓ <span class="hud-label">도움말</span></button>
+        <button type="button" class="hud-btn fs-btn" id="btnFullscreen" title="전체화면 전환">⛶ <span class="hud-label">전체화면</span></button>
+      </div>
+    </header>
+
+    <!-- 허브 화면 -->
+    <main id="hubScreen" class="screen">
+      <section class="hub-hero" aria-labelledby="hubTitle">
+        <div class="hero-copy">
+          <div class="hero-eyebrow"><span class="pulse-dot" aria-hidden="true"></span> 달빛 아래 잠든 항구</div>
+          <h1 id="hubTitle">수빛 항구를<br>밝혀 줘!</h1>
+          <p class="hero-desc">
+            넘버 아일랜드의 친구들과 함께 <b>6개의 수 감각 놀이</b>로 별빛을 모아 등대를 다시 환하게 밝혀요.
+            수 세기 다음에 꼭 필요한 빠른 수 인식, 수 분해, 규칙, 도형·공간, 측정, 그래프와 이야기 문제를 놀이로 꽉 채웠어요.
+          </p>
+          <div class="hero-cta">
+            <button type="button" class="btn-primary big" id="btnContinue">▶ 첫 모험 시작하기</button>
+            <div class="lantern-meter" aria-label="등대 불빛 진행도">
+              <div class="lm-top"><span id="lanternLabel">별빛을 모아 등대를 밝혀요</span><span class="lm-count">⭐ <b id="hubStarsBig">0</b> / 54</span></div>
+              <div class="lm-track"><div class="lm-fill" id="lanternFill"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-mascot-wrap">
+          <div class="hero-bubble" id="heroBubble">안녕! 나는 등대지기 수달 <b>루미</b>야.<br>같이 별빛을 모으러 가자!</div>
+          <div class="mascot-box hero-mascot" id="heroMascot" data-mood="idle">
+            <div id="heroMascotArt"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stations-section" aria-labelledby="stationsTitle">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">⚓ 항구의 6개 등대 구역</span>
+            <h2 id="stationsTitle">어떤 수 감각 놀이를 해 볼까?</h2>
+          </div>
+          <p class="section-note">각 구역은 <b>3단계</b>로 되어 있고, 한 단계마다 별을 최대 <b>3개</b>까지 모을 수 있어요.</p>
+        </div>
+        <div id="stationGrid" class="station-grid"></div>
+      </section>
+
+      <footer class="hub-footer">
+        <a class="footer-link" href="../stepmath.html">🏝️ 넘버 아일랜드 액션 수학 대모험</a>
+        <a class="footer-link" href="../index.html">🏠 학습 게임 모음</a>
+        <button type="button" class="footer-link" onclick="document.getElementById('btnHelp').click()">📚 교사·학부모 자료 보기</button>
+        <span class="footer-note">수빛 항구 · 초기 수학 수 감각 탐험 · 음성 안내와 저자극 모드를 지원해요</span>
+      </footer>
+    </main>
+
+    <!-- 플레이 화면 -->
+    <main id="playScreen" class="screen" hidden>
+      <div class="play-shell">
+        <header class="play-top">
+          <button type="button" class="hud-btn leave-btn" id="btnLeavePlay">← <span class="hud-label">항구로</span></button>
+          <div class="play-heading">
+            <span class="play-emblem" id="playEmblem" aria-hidden="true">🐚</span>
+            <div>
+              <div class="play-station" id="playStationName">번쩍 조개</div>
+              <div class="play-level" id="playLevelName">1단계</div>
+            </div>
+          </div>
+          <div class="play-progress" id="playPips" aria-label="문제 진행 상황"></div>
+          <div class="play-score-chip"><span class="psc-label">문제</span> <b id="playScore">0/5</b></div>
+        </header>
+
+        <section class="coach-row" aria-label="루미의 안내">
+          <div class="mascot-box coach-mascot" id="coachMascot" data-mood="idle"></div>
+          <div class="speech-card" id="speechCard">
+            <div class="speech-head">
+              <span class="speech-name">등대지기 루미</span>
+              <div class="speech-actions">
+                <button type="button" class="mini-btn" id="btnReplay" title="문제를 다시 들려줘요">🔊 다시 듣기</button>
+                <button type="button" class="mini-btn hint-btn" id="btnHint" title="힌트를 보여 줘요">💡 힌트</button>
+              </div>
+            </div>
+            <p id="promptText" aria-live="polite">문제를 준비하고 있어요...</p>
+          </div>
+        </section>
+
+        <section id="gameBoard" class="game-board" aria-label="놀이 영역"></section>
+
+        <footer class="play-bottom">
+          <div id="feedbackLine" class="feedback-line" role="status" aria-live="polite"></div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- 모달 레이어 -->
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <section id="stationModal" class="modal station-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden></section>
+
+    <section id="resultModal" class="modal result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden></section>
+
+    <section id="helpModal" class="modal info-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+      <button type="button" class="modal-close" data-close-modal aria-label="닫기">✕</button>
+      <div class="im-head">
+        <span class="im-emblem" aria-hidden="true">📚</span>
+        <div>
+          <span class="im-kicker">교사 · 학부모 · 어린이 안내</span>
+          <h2 id="helpTitle">수빛 항구 도움말</h2>
+        </div>
+      </div>
+      <div class="info-scroll">
+        <h3>🎮 이렇게 놀아요</h3>
+        <ol class="help-list">
+          <li>항구의 <b>6개 스테이션 카드</b> 중 하나를 골라요.</li>
+          <li>1·2·3단계 중 도전할 단계를 선택해요. 한 단계는 <b>5문제</b>예요.</li>
+          <li>루미의 말을 듣고 답을 고르거나, 진주를 접시에 직접 놓아요. <b>💡 힌트</b>와 <b>🔊 다시 듣기</b>는 언제든 눌러도 돼요.</li>
+          <li>틀려도 괜찮아요! 다시 골라서 끝까지 풀면 <b>별 1~3개</b>를 받아요. 실수 없이 풀면 별 3개!</li>
+        </ol>
+
+        <h3>🌱 6가지 수 감각, 무엇을 배우나요?</h3>
+        <div class="help-grid">
+          <div class="help-tile"><b>🐚 번쩍 조개</b><span>빠른 수 인식(Subitizing) · 1:1 대응 · 수량-숫자 연결</span></div>
+          <div class="help-tile"><b>🦪 진주 나눔 접시</b><span>수 분해(Number Bonds) · 모으기와 가르기 · 10의 친구</span></div>
+          <div class="help-tile"><b>🪸 무늬 산호 정원</b><span>반복 규칙 AB·AAB·ABB·ABC·AABB · 다음 차례 예측</span></div>
+          <div class="help-tile"><b>🧩 모양 조각 공방</b><span>도형 인식(회전·크기 불변) · 조각 합치기 · 위치 공간어</span></div>
+          <div class="help-tile"><b>⚖️ 별빛 측정 실험실</b><span>길이·높이·무게·들이 비교 · 비표준 단위 측정 · 등가 추론</span></div>
+          <div class="help-tile"><b>🗺️ 이야기 수 지도</b><span>그림그래프 해석 · 덧셈·뺄셈 문장제 · 서수(첫째~다섯째)</span></div>
+        </div>
+
+        <h3>🧑‍🏫 교사·학부모 팁</h3>
+        <ul class="help-list">
+          <li><b>수 세기 다음은 수 감각!</b> 아이가 1~10을 셀 수 있어도, 점 4개를 한눈에 알아보는 <b>빠른 수 인식</b>과 7을 5와 2로 나누는 <b>수 분해</b>가 유창해야 덧셈·뺄셈이 쉬워져요.</li>
+          <li><b>CRA 순서(구체물 → 그림 → 숫자)</b>를 따라요. 모든 문제에 점·진주·아이콘 그림이 함께 있어, 손으로 만지고 세며 숫자와 연결할 수 있어요.</li>
+          <li><b>저자극 모드(⚙️)</b>는 반짝임과 움직임, 소리를 차분하게 줄이고, <b>큰 글자 모드</b>는 문제와 선택지를 키워요. 말이 느린 친구는 맞춤 지원의 <b>느린 말</b>을 켜면 점이 보이는 시간이 길어져요.</li>
+          <li>문제를 틀렸을 때는 정답을 바로 말해 주기보다 “하나씩 짚어 세어 볼까?” 같은 <b>과정 칭찬</b>을 해 주세요.</li>
+        </ul>
+
+        <h3>📺 함께 보면 좋은 유튜브 자료</h3>
+        <p class="help-note">초기 수학 학습 영상을 조사해 빠진 영역을 찾고, 이 앱의 6개 놀이로 재구성했어요. 외부 링크는 새 창에서 열려요.</p>
+        <div class="yt-list">
+          <a class="yt-link" href="https://www.youtube.com/watch?v=y-CxZLtdMqA" target="_blank" rel="noopener noreferrer">🎬 세 살부터 하는 일상 속 수학 놀이 · 수 감각 키우기 <small>아육톡</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=Sry3bVyB0ys" target="_blank" rel="noopener noreferrer">🎬 수세기1 - 수세기의 원리 <small>정이현</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=0FXgcmVTmtc" target="_blank" rel="noopener noreferrer">🎬 5 EASY Number Sense Activities for Numbers to 10 <small>Susan Jones Teaching</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=qHJxk-mWnLg" target="_blank" rel="noopener noreferrer">🎬 주사위를 던져서 나온 숫자를 읽어요 · 냠냠수학 <small>KBS Kids</small></a>
+          <a class="yt-link" href="https://www.youtube.com/playlist?list=PLHhLlFJoy_j43km5DVoPbcf_OSTzbgBl3" target="_blank" rel="noopener noreferrer">🎬 Kindergarten Math Lessons: Number Sense, Subitizing &amp; Early Numeracy <small>재생목록</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=wkOFP2YUvi8" target="_blank" rel="noopener noreferrer">🎬 색깔과 모양 속 규칙 찾기 · 무늬를 이어 줘! <small>Child365 코코시나</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=3mnKO_hqIiA" target="_blank" rel="noopener noreferrer">🎬 유아 수학 영상 모아 보기 · 도형과 측정 <small>모야몽TV</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=uuJSdkT8Tgk" target="_blank" rel="noopener noreferrer">🎬 측정놀이(유아활동수학) <small>천종현수학연구소</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=yUN8qeZ3zE4" target="_blank" rel="noopener noreferrer">🎬 수학이 야호 · 오른쪽, 왼쪽, 위, 아래 <small>EBS 키즈</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=rGPhezJHUsY" target="_blank" rel="noopener noreferrer">🎬 우리 아이 공간 도형 감각 키우기 <small>아육톡</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=vBr8KNe4hK0" target="_blank" rel="noopener noreferrer">🎬 Long, Short, Tall, Wide and Narrow · Comparing Length <small>FirstStepReading</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=6FTh2L8Woz0" target="_blank" rel="noopener noreferrer">🎬 Over, under, front and back · Position Words <small>MightyOwl</small></a>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=0MnAb8XdUjE" target="_blank" rel="noopener noreferrer">🎬 LEARN Early Math Skills for Preschoolers! <small>Dr. Steve Silvestro</small></a>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" data-close-modal>확인했어요!</button>
+      </div>
+    </section>
+
+    <section id="settingsModal" class="modal info-modal small" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+      <button type="button" class="modal-close" data-close-modal aria-label="닫기">✕</button>
+      <div class="im-head">
+        <span class="im-emblem" aria-hidden="true">⚙️</span>
+        <div>
+          <span class="im-kicker">편안하게 즐기는 방법</span>
+          <h2 id="settingsTitle">맞춤 설정</h2>
+        </div>
+      </div>
+      <div class="settings-body">
+        <button type="button" class="setting-row" id="setCalm" aria-pressed="false">
+          <span class="setting-copy"><b>🐢 저자극 모드</b><small>반짝임·움직임·소리를 차분하게 줄이고 점이 보이는 시간을 늘려요</small></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="setting-row" id="setBig" aria-pressed="false">
+          <span class="setting-copy"><b>🔤 큰 글자 모드</b><small>문제 문장과 보기 글자를 더 크게 보여 줘요</small></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <div class="setting-links">
+          <button type="button" class="ghost-btn" id="btnOpenSped">🛡️ 맞춤 지원 설정 열기</button>
+          <button type="button" class="ghost-btn" id="btnOpenAac">💬 도움 말판 열기</button>
+        </div>
+        <p class="settings-note">음악·효과음·음성 안내는 상단 메뉴에서도 켜고 끌 수 있어요. 설정은 이 기기에 자동 저장돼요.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" data-close-modal>완료</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="ariaLive" class="sr-only" aria-live="polite"></div>
+
+  <script src="../assets/d1_client.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./scene.js"></script>
+  <script src="./games.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

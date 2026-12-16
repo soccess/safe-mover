@@ -22,7 +22,7 @@
   const reviewModal = document.getElementById("reviewModal");
   const reviewCard = document.getElementById("reviewCard");
 
-  let W = 0, H = 0;
+  let W = 0, H = 0, DPR = 1;
   let lastTs = 0;
   let stageTransition = null;
   let windT = 5;
@@ -109,8 +109,12 @@
 
   function resize() {
     const r = document.getElementById("cvWrap").getBoundingClientRect();
-    W = cv.width = Math.max(320, r.width);
-    H = cv.height = Math.max(320, r.height);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, r.width);
+    H = Math.max(320, r.height);
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener("resize", resize);
 
@@ -268,6 +272,7 @@
     clearTimeout(stageTransition);
     stageTransition = null;
     state.stageIdx = i;
+    AUDIO.setBgmStage && AUDIO.setBgmStage(i);
     state.stageTime = 0;
     state.trackPhase = 0;
     state.hillPhase = 0;
@@ -350,7 +355,7 @@
     if (next >= -1 && next <= 1) {
       state.lane = next;
       state.laneFlash = 0.24;
-      AUDIO.lane();
+      AUDIO.lane(Math.max(-0.6, Math.min(0.6, state.lane * 0.45)));
     }
   }
 
@@ -397,7 +402,7 @@
       if (state.lane !== bestWord.lane) {
         state.lane = bestWord.lane;
         state.laneFlash = 0.24;
-        AUDIO.lane();
+        AUDIO.lane(Math.max(-0.6, Math.min(0.6, state.lane * 0.45)));
       } else {
         AUDIO.tap();
       }
@@ -995,7 +1000,7 @@
     state.score += pts;
     state.catchAnim = 0.45;
     recordLearned(o.pair);
-    AUDIO.collect(o.word, state.combo);
+    AUDIO.collect(o.word, state.combo, Math.max(-0.6, Math.min(0.6, (o.lane || 0) * 0.45)));
 
     const anchor = getPlayerAnchor();
     const sx = o.screenX != null ? o.screenX : anchor.x;
@@ -1248,7 +1253,9 @@
     if (stepT >= 0.27) {
       stepT = 0;
       stepN++;
-      if (state.stumble <= 0 && state.jumpTimer <= 0 && state.railTimer <= 0 && state.stageTime < S.dur - 0.5) AUDIO.step(stepN);
+      if (state.stumble <= 0 && state.jumpTimer <= 0 && state.railTimer <= 0 && state.stageTime < S.dur - 0.5) {
+        AUDIO.step(stepN, Math.max(-0.5, Math.min(0.5, state.lanePos * 0.4)));
+      }
     }
 
     const remain = S.dur - state.stageTime;
@@ -1516,6 +1523,7 @@
     lastTs = ts;
     if (dt > 0.05) dt = 0.05;
     update(dt);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     RENDERER.render(ctx, W, H, state);
     requestAnimationFrame(loop);
   }
@@ -1585,6 +1593,14 @@
     e.target.textContent = on ? "🔔 효과음 ON" : "🔕 효과음 OFF";
     e.target.classList.toggle("off", !on);
   };
+  const btnBgm = document.getElementById("btnBgm");
+  if (btnBgm) {
+    btnBgm.onclick = (e) => {
+      const on = AUDIO.toggleBgm ? AUDIO.toggleBgm() : false;
+      e.target.textContent = on ? "🎵 배경음 ON" : "🎵 배경음 OFF";
+      e.target.classList.toggle("off", !on);
+    };
+  }
   const btnVoice = document.getElementById("btnVoice");
   if (btnVoice) {
     btnVoice.onclick = () => {

@@ -873,6 +873,66 @@ html, body {
 .prac-item.ok { color: #166534; }
 .prac-item.warn { color: #b91c1c; font-weight: 700; }
 
+.safety-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.safety-item-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s, background .15s, border-color .15s;
+}
+.safety-item-btn:hover { transform: translateY(-1px); border-color: #0f766e; }
+.safety-item-btn.checked {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+.safety-item-btn .si-badge {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.safety-item-btn.checked .si-badge {
+  background: #10b981;
+  color: #fff;
+}
+.secondary-action-btn {
+  background: #e2e8f0;
+  color: #334155;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+.complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.primary-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 @keyframes olShake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }

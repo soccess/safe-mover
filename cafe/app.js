@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { setupAAARenderer, makeWoodTextures, makeTileTextures, createAmbientMotes } from '../assets/aaa_three.js';
 
 // ============================================================================
 // 1. 레시피 및 특수교육(무오류 학습/과제분석) 데이터 정의 (한국 카페 인기 메뉴 18종)
@@ -575,11 +576,39 @@ const state = {
 // ============================================================================
 let audioCtx = null;
 let noiseBuffer = null;
+let audioMaster = null;
 
 function getAudioCtx() {
   if (!state.soundEnabled) return null;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4.5;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.14;
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.95;
+
+      // 카페 공간감용 따뜻한 짧은 리버브 딜레이
+      const delay = audioCtx.createDelay(0.4);
+      delay.delayTime.value = 0.085;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1900;
+      const rvGain = audioCtx.createGain();
+      rvGain.gain.value = 0.22;
+
+      comp.connect(masterGain);
+      comp.connect(delay);
+      delay.connect(lp);
+      lp.connect(rvGain);
+      rvGain.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      audioMaster = comp;
+    }
     if (audioCtx.state === 'suspended') audioCtx.resume();
     if (!noiseBuffer) {
       const len = Math.floor(audioCtx.sampleRate * 1.2);
@@ -606,7 +635,7 @@ function playSoftTone(freq = 523.25, duration = 0.14, type = 'sine', vol = 0.06,
     gain.gain.linearRampToValueAtTime(vol, t + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(audioMaster || ctx.destination);
     osc.start(t);
     osc.stop(t + duration + 0.02);
   } catch { /* 오디오 미지원 환경 무시 */ }
@@ -635,7 +664,7 @@ function playFilteredNoise(duration = 0.5, freqStart = 600, freqEnd = 1200, q = 
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(audioMaster || ctx.destination);
     src.start(t);
     src.stop(t + duration + 0.03);
   } catch {}
@@ -809,12 +838,23 @@ camera.position.set(0, 1.82, 2.28);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
 container.appendChild(renderer.domElement);
+
+let aaaPipeline = null;
+const cafeMotes = createAmbientMotes(THREE, scene, {
+  count: 34, color: 0xfff3d6, minX: -1.8, maxX: 1.8, minY: 1.05, maxY: 2.25, minZ: -0.9, maxZ: 0.7, size: 0.024
+});
+setupAAARenderer(THREE, renderer, scene, camera, {
+  envIntensity: 0.68,
+  toneMappingExposure: 1.08,
+  bloomStrength: 0.18,
+  bloomRadius: 0.32,
+  bloomThreshold: 0.88
+}).then((pipe) => {
+  aaaPipeline = pipe;
+  aaaPipeline.setLowStimulation(Boolean(state.slowPace));
+  aaaPipeline.setSize(container.clientWidth, container.clientHeight);
+});
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.02, 0.05);
@@ -981,10 +1021,11 @@ const prepSpot = new THREE.PointLight(0xfff0d4, 0.85, 3.5);
 prepSpot.position.set(0, 1.85, 0.35);
 scene.add(prepSpot);
 
-// 바닥과 벽 (따뜻한 카페 배경 + 우드 몰딩)
+// 바닥과 벽 (AAA 절차적 타일 & 우드 PBR 재질)
+const cafeFloorTex = makeTileTextures(THREE, { bgHex: '#e6d6c1', groutHex: '#c7b399', tiles: 4, repeatX: 7, repeatY: 5 });
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(16, 12),
-  new THREE.MeshStandardMaterial({ color: 0xe6d6c1, roughness: 0.86 })
+  new THREE.MeshStandardMaterial({ map: cafeFloorTex.map, bumpMap: cafeFloorTex.bumpMap, bumpScale: 0.008, roughness: 0.65, metalness: 0.04 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
@@ -992,15 +1033,16 @@ scene.add(floor);
 
 const backWall = new THREE.Mesh(
   new THREE.PlaneGeometry(16, 5.5),
-  new THREE.MeshStandardMaterial({ color: 0xfaf5ec, roughness: 0.94 })
+  new THREE.MeshStandardMaterial({ color: 0xfaf5ec, roughness: 0.9 })
 );
 backWall.position.set(0, 2.75, -1.65);
 backWall.receiveShadow = true;
 scene.add(backWall);
 
+const cafeWoodTex = makeWoodTextures(THREE, { baseHex: '#d4b896', grainHex: '#b38d65', darkHex: '#8d6641', repeatX: 6, repeatY: 1 });
 const wallTrim = new THREE.Mesh(
   new THREE.BoxGeometry(16, 0.95, 0.05),
-  new THREE.MeshStandardMaterial({ color: 0xdfcfb9, roughness: 0.82 })
+  new THREE.MeshStandardMaterial({ map: cafeWoodTex.map, bumpMap: cafeWoodTex.bumpMap, bumpScale: 0.006, roughness: 0.68 })
 );
 wallTrim.position.set(0, 0.475, -1.63);
 wallTrim.receiveShadow = true;
@@ -1459,9 +1501,10 @@ async function initCafeScene() {
     placeModel(barEndR, COUNTER_Y - 0.03, 1.68, 0, 0, Math.PI);
 
     // 틈 없이 넓고 매끈한 우드·크림 카운터 상판 (x: -1.82..+1.82, z: -0.40..+0.48)
+    const counterWoodTex = makeWoodTextures(THREE, { baseHex: '#f3eadc', grainHex: '#dfd0ba', darkHex: '#c6b193', repeatX: 4, repeatY: 1 });
     const counterTop = new THREE.Mesh(
       new THREE.BoxGeometry(3.64, 0.038, 0.88),
-      new THREE.MeshStandardMaterial({ color: 0xf3eadc, roughness: 0.42, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({ map: counterWoodTex.map, bumpMap: counterWoodTex.bumpMap, bumpScale: 0.003, roughness: 0.34, metalness: 0.05 })
     );
     counterTop.position.set(0, COUNTER_Y - 0.019, 0.04);
     counterTop.receiveShadow = true;
@@ -4293,6 +4336,12 @@ function showCompletionModal(recipe, evalRes = null, orderMsg = '') {
     goKioskBtn.href = `../kiosk/index.html?from=cafe&drink=${encodeURIComponent(state.recipeKey)}`;
   }
   document.getElementById('completeModal').classList.remove('hidden');
+  // 근무 코스(하루 근무)에서 음료 제조 단계를 이어갈 수 있도록 알림
+  try {
+    window.dispatchEvent(new CustomEvent('cafe:drink-made', {
+      detail: { recipeKey: state.recipeKey, recipeName: recipe.name }
+    }));
+  } catch {}
 }
 
 function resetDrink() {
@@ -4669,7 +4718,8 @@ function syncCafeStageViewport() {
   camera.fov = getResponsiveFov();
   camera.aspect = container.clientWidth / Math.max(container.clientHeight, 1);
   camera.updateProjectionMatrix();
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  if (aaaPipeline) aaaPipeline.setSize(container.clientWidth, container.clientHeight);
+  else renderer.setSize(container.clientWidth, container.clientHeight);
   if (state.cameraViewMode === 'overview') {
     focusOverviewCamera(250);
   } else {
@@ -4745,8 +4795,15 @@ function animate() {
     sp.mesh.scale.set(s, s, s);
   }
 
+  cafeMotes.setVisible(!state.slowPace);
+  cafeMotes.update(t);
   controls.update();
-  renderer.render(scene, camera);
+  if (aaaPipeline) {
+    aaaPipeline.setLowStimulation(Boolean(state.slowPace));
+    aaaPipeline.render();
+  } else {
+    renderer.render(scene, camera);
+  }
 }
 
 initCafeScene();
@@ -4767,4 +4824,21 @@ if (window.D1Bridge && window.D1Bridge.getSpedPrefs) {
 if (window.D1Bridge && window.D1Bridge.onSpedPrefsChange) {
   window.D1Bridge.onSpedPrefsChange(applyCafeSpedPrefs);
 }
+
+// 근무 코스(하루 근무)에서 3D 음료 제조 단계로 이동 요청
+window.addEventListener('cafe:shift-request-drink', (e) => {
+  const key = e && e.detail && e.detail.recipeKey;
+  if (key && RECIPES[key]) state.recipeKey = key;
+  state.practiceMode = 'auto';
+  state.awaitingNextChoice = false;
+  state.manualChoices = [];
+  state.awaitingCupPick = false;
+  state.awaitingTempPick = null;
+  resetDrink();
+  const recipe = getCurrentRecipe();
+  const pickerLabel = document.getElementById('currentRecipeLabel');
+  if (pickerLabel && recipe) pickerLabel.textContent = `${recipe.emoji} ${recipe.name}`;
+  showGuidance('근무 코스: 손님 주문 음료를 만들어요. 순서대로 차분히 따라 해 보세요!', '🧑‍🍳', false);
+  speakKorean('근무 코스 음료 만들기예요. 순서대로 차분히 따라 해 보세요.', true);
+});
 animate();

@@ -80,7 +80,7 @@
         <path d="M80 12l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fde047" class="svg-twinkle"/>
       </svg>
       <h1>학습 게임 모음</h1>
-      <p class="sub">원하는 활동을 선택하세요 · 총 7개 활동 (Cloudflare D1 DB 자동 저장)</p>
+      <p class="sub">원하는 활동을 선택하세요 · 총 9개 활동 (Cloudflare D1 DB 자동 저장)</p>
     </header>
 
     <section class="portal-section" aria-labelledby="catBasicTitle">
@@ -156,6 +156,77 @@
         <h2>넘버 아일랜드 대모험<br>13단계 액션 수학 게임</h2>
         <p>피하고·던지고·점프하고·화폐 교환까지!<br>몸으로 부딪혀 수 개념을 깨우치는 태블릿 액션 아케이드</p>
         <span class="go">▶ 게임 시작</span>
+      </a>
+
+      <!-- 2-2. 수빛 항구 (넘버 아일랜드 수 감각 탐험) -->
+      <a class="card harbor" href="./math_harbor/index.html">
+        <svg class="icon-svg" viewBox="0 0 120 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="hbSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#15124a"/>
+              <stop offset="55%" stop-color="#4c2a8f"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#0c4a6e"/>
+            </linearGradient>
+            <linearGradient id="hbTower" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fff7ed"/>
+              <stop offset="100%" stop-color="#fdba74"/>
+            </linearGradient>
+            <linearGradient id="hbBeam" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="hbClip"><rect x="14" y="14" width="92" height="72" rx="18"/></clipPath>
+          </defs>
+          <circle cx="60" cy="52" r="40" fill="#e0e7ff" class="svg-pulse"/>
+          <g clip-path="url(#hbClip)">
+            <rect x="14" y="14" width="92" height="72" fill="url(#hbSky)"/>
+            <!-- 별과 달 -->
+            <circle cx="78" cy="24" r="1.3" fill="#fff" class="svg-twinkle"/>
+            <circle cx="26" cy="42" r="1.1" fill="#fde68a" class="svg-twinkle-2"/>
+            <circle cx="60" cy="22" r="1.2" fill="#fff" class="svg-twinkle-2"/>
+            <path d="M39 26a7.5 7.5 0 1 0 6.5 10.6A6.2 6.2 0 0 1 39 26z" fill="#fef3c7"/>
+            <path d="M44 28l1.2 2.6 2.6 1.2-2.6 1.2L44 35.6l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#fff7cc" class="svg-twinkle"/>
+            <!-- 바다 -->
+            <rect x="14" y="60" width="92" height="26" fill="url(#hbSea)"/>
+            <path d="M14 64q7-4 14 0t14 0 14 0 14 0 14 0 14 0v22H14z" fill="rgba(125,211,252,0.28)"/>
+            <path d="M14 74q8 4 16 0t16 0 16 0 16 0 16 0 16 0v14H14z" fill="rgba(4,20,44,0.35)"/>
+            <!-- 작은 돛배 -->
+            <g class="svg-bob">
+              <path d="M27 66h20l-5 7H32z" fill="#5b2b23"/>
+              <path d="M37 49v17h11z" fill="#fff7ed"/>
+              <path d="M37 49v17h11z" fill="none" stroke="#f472b6" stroke-width="1.1" opacity="0.55"/>
+              <circle cx="47" cy="65" r="2.4" fill="#fef08a"/>
+            </g>
+            <!-- 등대 -->
+            <g class="svg-bob-slow">
+              <polygon points="76,70 80,38 89,38 93,70" fill="url(#hbTower)" stroke="#b45309" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M78.9 50h11.2M77.6 59h13.8" stroke="#f472b6" stroke-width="3.2" opacity="0.9"/>
+              <rect x="79.5" y="31" width="10" height="7" rx="1.5" fill="#fef08a" stroke="#78350f" stroke-width="1.2"/>
+              <polygon points="78,31 84.5,24 91,31" fill="#f472b6" stroke="#9d174d" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="84.5" cy="23" r="1.5" fill="#fde047"/>
+              <rect x="78" y="68" width="14" height="4" rx="2" fill="#78350f" opacity="0.55"/>
+            </g>
+            <!-- 회전 불빛 -->
+            <polygon points="80,35 16,22 16,42" fill="url(#hbBeam)" class="svg-twinkle-2"/>
+            <circle cx="84.5" cy="34.5" r="8" fill="#fef08a" opacity="0.35" class="svg-pulse"/>
+            <!-- 수면 반사 -->
+            <ellipse cx="84" cy="74" rx="8" ry="1.6" fill="#fde68a" opacity="0.5" class="svg-twinkle"/>
+            <ellipse cx="84" cy="79" rx="5" ry="1.2" fill="#fde68a" opacity="0.35" class="svg-twinkle-2"/>
+            <!-- 반짝 별가루 -->
+            <path d="M23 22l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fde047" class="svg-twinkle"/>
+            <path d="M60 60l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fef3c7" class="svg-twinkle-2"/>
+          </g>
+          <rect x="14" y="14" width="92" height="72" rx="18" fill="none" stroke="#6d28d9" stroke-width="3"/>
+          <path d="M100 27l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" fill="#f59e0b" class="svg-twinkle"/>
+          <circle cx="22" cy="58" r="2.6" fill="#38bdf8" class="svg-twinkle-2"/>
+        </svg>
+        <h2>수빛 항구<br>넘버 아일랜드 수 감각 탐험</h2>
+        <p>번쩍 수 인식·수 분해·무늬 규칙·도형 공간·측정·그래프 이야기!<br>6개 등대 구역 18단계로 채우는 초기 수학 수 감각 어드벤처</p>
+        <span class="go">▶ 항구 열기</span>
       </a>
 
       <!-- 3. 마음 날씨 연구소 -->
@@ -239,7 +310,7 @@
           <circle cx="98" cy="30" r="3" fill="#487555" class="svg-twinkle-2"/>
         </svg>
         <h2>마음카페 연습실<br>3D 바리스타 체험</h2>
-        <p>자동연습 · 수동연습(다음 단계 선택) · 실습모드!<br>18가지 한국 카페 인기 음료를 3D로 직접 만들어 보는 카페</p>
+        <p>자동연습 · 수동연습 · 실습모드 + 출근·위생 → 오픈 → 손님 응대 → 마감 하루 근무 코스!<br>18가지 한국 카페 인기 음료를 3D로 직접 만들어 보는 카페</p>
         <span class="go">▶ 카페 열기</span>
       </a>
 
@@ -278,7 +349,7 @@
           <circle cx="96" cy="26" r="3" fill="#0f766e" class="svg-twinkle-2"/>
         </svg>
         <h2>콘센트 조립 실습실<br>3D 전기 부품 조립 체험</h2>
-        <p>자동연습 · 수동연습(다음 부품 선택) · 실습모드!<br>벽 콘센트·멀티탭·플러그 8종 조립과 통전 안전 검사를 3D로 실습</p>
+        <p>자동연습 · 수동연습(다음 부품 선택) · 실습모드 + 작업 전 안전 확인!<br>벽 콘센트·멀티탭·플러그·불량 부품 선별 및 안전 검수 9종을 3D로 실습</p>
         <span class="go">▶ 실습실 열기</span>
       </a>
 
@@ -321,7 +392,7 @@
           <circle cx="98" cy="24" r="3" fill="#10b981" class="svg-twinkle-2"/>
         </svg>
         <h2>마음카페 키오스크<br>주문 · 화폐 계산 실습</h2>
-        <p>18종 전체 음료 · 4종 디저트 · 수량별 1:1 음료 그림!<br>IC카드 방향 맞추기 결제와 동전·지폐 현금 입력·거스름돈까지</p>
+        <p>한 단계씩 따라 하는 따라하기 코스(카드·현금·간편결제)와 도움 요청 카드!<br>22종 메뉴 · IC카드 방향 맞추기 · 현금·거스름돈·QR 바코드 스캔 결제까지</p>
         <span class="go">▶ 키오스크 열기</span>
       </a>
 
@@ -360,8 +431,49 @@
           <path d="M22 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#2563eb" class="svg-twinkle"/>
         </svg>
         <h2>우리 도서관 실습실<br>기초 정렬 · KDC 7단계 &amp; 3D 직무</h2>
-        <p>ㄱ~ㅎ·초중종성·소수점·다수 청구기호 나열 기초 4종 + 한국 청구기호(KDC) 7단계 + 3D 책 옮기기·스캔 직무 4종!</p>
+        <p>ㄱ~ㅎ·초중종성·소수점 기초 4종 + KDC 7단계 + 3D 장서인·라벨·배가·반납점검 직무!</p>
         <span class="go">▶ 도서관 열기</span>
+      </a>
+
+      <!-- 8. 해피24 편의점 실습실 -->
+      <a class="card store" href="./store/index.html">
+        <svg class="icon-svg" viewBox="0 0 120 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="stAwning" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="stWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#e6f7f1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="52" r="40" fill="#d1fae5" class="svg-pulse"/>
+          <g class="svg-bob">
+            <!-- 매장 본체 -->
+            <rect x="24" y="38" width="72" height="46" rx="8" fill="url(#stWall)" stroke="#047857" stroke-width="3"/>
+            <!-- 차양 -->
+            <path d="M18 40l8-18h68l8 18z" fill="url(#stAwning)" stroke="#047857" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M36 22l-4 18M52 22l-2 18M68 22l2 18M84 22l4 18" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round"/>
+            <!-- 창문 & 문 -->
+            <rect x="31" y="48" width="24" height="18" rx="4" fill="#bae6fd" stroke="#047857" stroke-width="2.4"/>
+            <path d="M43 48v18M31 57h24" stroke="#ffffff" stroke-width="2.2"/>
+            <rect x="64" y="48" width="22" height="36" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+            <circle cx="70" cy="67" r="2" fill="#b45309"/>
+            <!-- 24 배지 -->
+            <rect x="72" y="8" width="32" height="18" rx="9" fill="#fde047" stroke="#b45309" stroke-width="2.2"/>
+            <text x="88" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">24</text>
+          </g>
+          <g class="svg-bob-slow">
+            <circle cx="98" cy="70" r="11" fill="#059669" stroke="#fff" stroke-width="2"/>
+            <path d="M93.5 70l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <path d="M18 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#10b981" class="svg-twinkle"/>
+          <circle cx="100" cy="30" r="3" fill="#f59e0b" class="svg-twinkle-2"/>
+        </svg>
+        <h2>해피24 편의점 실습실<br>입고·진열 · 유통기한 · 계산대 직무</h2>
+        <p>물류 검수·유통기한·선입선출·전면진열·계산대(봉투·결제)·매장·재고 6가지 업무!<br>자동연습 · 수동연습 · 실습모드와 하루 근무 코스로 차근차근 익혀요</p>
+        <span class="go">▶ 편의점 열기</span>
       </a>
       </div>
     </section>
@@ -405,11 +517,13 @@
       const gameNames = {
         safe_mover: "읽걷이의 맞춤법 모험",
         stepmath: "수학 공책",
+        math_harbor: "수빛 항구 수 감각 탐험",
         emotion: "마음 날씨 연구소",
         cafe: "마음카페 3D",
         outlet: "콘센트 조립 실습실",
         kiosk: "마음카페 키오스크",
-        library: "우리 도서관 3D 실습실"
+        library: "우리 도서관 3D 실습실",
+        store: "해피24 편의점 실습실"
       };
 
       function esc(s) {

@@ -76,6 +76,27 @@
     { avatar: "🐥", name: "병아리 손님" }
   ];
 
+  // 따라하기 코스(한 단계씩 주문·결제 연습) 데이터
+  const GUIDE_STEPS = [
+    { id: "dining", label: "매장/포장 고르기", emoji: "🍽️" },
+    { id: "menu", label: "메뉴 담기", emoji: "☕" },
+    { id: "cart", label: "장바구니 확인", emoji: "🛒" },
+    { id: "pay", label: "결제하기", emoji: "💳" },
+    { id: "receipt", label: "영수증 확인", emoji: "🧾" }
+  ];
+  const GUIDE_COURSES = {
+    card: { id: "card", title: "카드 결제 코스", payLabel: "💳 카드로 계산", methodLabel: "카드 결제" },
+    cash: { id: "cash", title: "현금 결제 코스", payLabel: "💵 현금으로 계산", methodLabel: "현금 결제" },
+    qr: { id: "qr", title: "간편결제(QR) 코스", payLabel: "📱 모바일 페이 · QR", methodLabel: "모바일 간편결제" }
+  };
+  const HELP_PHRASES = [
+    { emoji: "🙋", text: "주문하는 것을 도와주세요." },
+    { emoji: "🔎", text: "메뉴를 찾기 어려워요. 알려주세요." },
+    { emoji: "💳", text: "카드 넣는 방법을 알려주세요." },
+    { emoji: "💵", text: "현금으로 계산하고 싶어요." },
+    { emoji: "⏳", text: "잠시만 기다려 주세요." }
+  ];
+
   // ==========================================================================
   // 2. 경쾌한 게임형 Web Audio API 신스 음향 엔진 + 카페 타이쿤 BGM
   // ==========================================================================
@@ -99,7 +120,18 @@
           comp.release.value = 0.14;
           const out = ctx.createGain();
           out.gain.value = 0.92;
+          const delay = ctx.createDelay(0.3);
+          delay.delayTime.value = 0.065;
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 2100;
+          const rv = ctx.createGain();
+          rv.gain.value = 0.16;
           comp.connect(out);
+          comp.connect(delay);
+          delay.connect(lp);
+          lp.connect(rv);
+          rv.connect(out);
           out.connect(ctx.destination);
           master = comp;
         }
@@ -816,8 +848,23 @@
   // ==========================================================================
   const KIOSK_COUNT_KEY = "safe_mover.kiosk.count.v1";
   const KIOSK_ORDERS_KEY = "safe_mover.kiosk.orders.v1";
+  const KIOSK_GUIDE_KEY = "safe_mover.kiosk.guide.v1";
   const CAFE_MADE_DRINKS_KEY = "safe_mover.cafe.made_drinks.v1";
   const MAX_ITEM_QTY = 50;
+
+  function loadGuideStats() {
+    try {
+      const raw = localStorage.getItem(KIOSK_GUIDE_KEY);
+      if (!raw) return { card: 0, cash: 0 };
+      const parsed = JSON.parse(raw);
+      return {
+        card: Math.max(0, Number(parsed && parsed.card) || 0),
+        cash: Math.max(0, Number(parsed && parsed.cash) || 0)
+      };
+    } catch {
+      return { card: 0, cash: 0 };
+    }
+  }
 
   function loadKioskOrders() {
     try {
@@ -891,6 +938,20 @@
     // 미션 상태
     mission: null,
 
+    // 따라하기 코스 상태
+    guide: {
+      active: false,
+      courseId: "card",
+      stepIndex: 0,
+      itemId: "hot_americano",
+      itemName: "따뜻한 아메리카노",
+      startedAt: 0,
+      hints: 0,
+      gentleTaps: 0,
+      payInfo: null,
+      completedByCourse: loadGuideStats()
+    },
+
     // 카드 결제 상태 (올바른 방향 맞추기 + 삽입 + 결제 버튼)
     card: {
       face: "front", // 'front' | 'back'
@@ -901,8 +962,10 @@
 
     // 현금 결제 활동 상태
     cashMode: "direct", // 'direct' | 'match' | 'change'
+    cashReceipt: "none", // 'none' | 'personal'
     directCashPlaced: [], // [denom...]
     directChangeBreakdown: [],
+    qr: { scanned: false, paying: false },
     matchSlots: [], // [{ uid, itemId, name, qty, targetAmount, placed: [denom...] }]
     selectedSlotUid: null,
     matchCombo: 0,
@@ -963,6 +1026,557 @@
     $("kioskScreen").classList.toggle("active", screenName === "menu");
     $("receiptScreen").classList.toggle("active", screenName === "receipt");
     setStepTracker(screenName === "menu" ? "menu" : screenName === "receipt" ? "receipt" : "welcome");
+  }
+
+  // ==========================================================================
+  // 6-2. 따라하기 코스 (한 단계씩 안내 · 부드러운 강조 · 도움 카드)
+  // ==========================================================================
+  function getGuideItem() {
+    const items = getActiveMenuItems();
+    return items.find((m) => m.id === "hot_americano")
+      || items.find((m) => m.category === "coffee")
+      || items[0]
+      || { id: "hot_americano", name: "따뜻한 아메리카노", category: "coffee" };
+  }
+
+  function getGuideCourse() {
+    return GUIDE_COURSES[state.guide.courseId] || GUIDE_COURSES.card;
+  }
+
+  function clearGuideTargets() {
+    document.querySelectorAll(".guide-target").forEach((el) => el.classList.remove("guide-target"));
+  }
+
+  function setGuideTargets(selectors) {
+    clearGuideTargets();
+    let first = null;
+    (selectors || []).forEach((sel) => {
+      try {
+        document.querySelectorAll(sel).forEach((el) => {
+          if (el.offsetParent !== null) {
+            el.classList.add("guide-target");
+            if (!first) first = el;
+          }
+        });
+      } catch {}
+    });
+    return first;
+  }
+
+  function setPlayMode(mode) {
+    state.playMode = mode;
+    document.querySelectorAll(".play-mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.playmode === mode);
+    });
+    const badge = $("modeBadge");
+    if (badge) {
+      badge.textContent = mode === "mission"
+        ? "🎯 손님 미션"
+        : mode === "guide"
+          ? "🧭 따라하기 코스"
+          : "🛒 자유 주문";
+    }
+  }
+
+  function updateGuideCoursePicker() {
+    const course = getGuideCourse();
+    document.querySelectorAll(".guide-course-chip").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.guidecourse === course.id);
+    });
+    const stepsEl = $("guideCourseSteps");
+    if (stepsEl) {
+      stepsEl.textContent = course.id === "cash"
+        ? "🍽️ 매장/포장 고르기 → ☕ 메뉴·옵션 담기 → 🛒 장바구니 확인 → 💵 현금·영수증 → 🧾 대기번호 확인"
+        : course.id === "qr"
+          ? "🍽️ 매장/포장 고르기 → ☕ 메뉴·옵션 담기 → 🛒 장바구니 확인 → 📱 QR 바코드 스캔 → 🧾 대기번호 확인"
+          : "🍽️ 매장/포장 고르기 → ☕ 메뉴·옵션 담기 → 🛒 장바구니 확인 → 💳 카드 결제 → 🧾 대기번호 확인";
+    }
+    const statsEl = $("guideCourseStats");
+    if (statsEl) {
+      const stats = state.guide.completedByCourse || {};
+      const total = (Number(stats.card) || 0) + (Number(stats.cash) || 0) + (Number(stats.qr) || 0);
+      statsEl.textContent = total > 0 ? `지금까지 ${total}번 완료했어요!` : "처음 연습해요";
+    }
+  }
+
+  function getGuideCoachContent() {
+    const step = GUIDE_STEPS[state.guide.stepIndex] || GUIDE_STEPS[0];
+    const course = getGuideCourse();
+    const item = getGuideItem();
+    const itemId = item ? item.id : "hot_americano";
+    const itemName = item ? item.name : state.guide.itemName;
+    const nextStep = GUIDE_STEPS[state.guide.stepIndex + 1];
+    const base = {
+      stepId: step.id,
+      step,
+      nextLabel: nextStep ? nextStep.label : "코스 완료",
+      showDone: false,
+      targets: []
+    };
+
+    if (step.id === "dining") {
+      return {
+        ...base,
+        emoji: "🍽️",
+        title: "어디에서 드실지 골라요",
+        text: `매장에서 마시면 [🍽️ 매장 식사], 가져가면 [🛍️ 포장 주문]을 눌러요. ${course.title}로 연습해요.`,
+        easyText: "매장 식사나 포장 주문 중 하나를 눌러요.",
+        targets: ["#btnDineIn", "#btnTakeOut"]
+      };
+    }
+
+    if (step.id === "menu") {
+      const optionOpen = $("optionModal") && !$("optionModal").classList.contains("hidden");
+      if (optionOpen && state.optionItem && state.optionItem.id === itemId) {
+        return {
+          ...base,
+          emoji: "🛒",
+          title: "수량을 확인하고 담아요",
+          text: "수량이 1개인지 확인하고 [🛒 장바구니에 쏙 담기]를 눌러요.",
+          easyText: "[장바구니에 쏙 담기]를 눌러요.",
+          targets: ["#btnAddToCartConfirm"]
+        };
+      }
+      return {
+        ...base,
+        emoji: "☕",
+        title: "메뉴를 찾아 담아요",
+        text: `${state.category === "coffee" ? "☕ 에스프레소 커피" : "메뉴"}에서 [${itemName}] 카드를 찾아 [＋ 1개 담기]를 눌러요.`,
+        easyText: `[${itemName}]의 [＋ 1개 담기]를 눌러요.`,
+        targets: [
+          `[data-quick="${itemId}"]`,
+          `.menu-card[data-item-id="${itemId}"]`
+        ]
+      };
+    }
+
+    if (step.id === "cart") {
+      const totals = getCartTotals();
+      if (totals.totalQty !== 1) {
+        return {
+          ...base,
+          emoji: "🔢",
+          title: "수량을 1개로 맞춰요",
+          text: "장바구니의 [−] 버튼을 눌러 1개로 맞춰요. 천천히 해도 괜찮아요.",
+          easyText: "장바구니에서 [−]를 눌러 1개로 맞춰요.",
+          targets: [`.cart-item .ci-qty-btn[data-act="minus"]`]
+        };
+      }
+      return {
+        ...base,
+        emoji: "🛒",
+        title: "장바구니를 확인해요",
+        text: `장바구니에 [${itemName} 1개]와 총 금액이 맞는지 확인하고 [${course.payLabel}]를 눌러요.`,
+        easyText: "담긴 음료와 금액을 보고 결제 버튼을 눌러요.",
+        targets: [course.id === "card" ? "#btnPayCard" : course.id === "qr" ? "#btnPayQr" : "#btnPayCash"]
+      };
+    }
+
+    if (step.id === "pay") {
+      if (course.id === "qr") {
+        const qrModal = $("mobilePayModal");
+        if (!qrModal || qrModal.classList.contains("hidden")) {
+          return {
+            ...base,
+            emoji: "📱",
+            title: "모바일 페이로 계산해요",
+            text: "[📱 모바일 페이 · QR] 버튼을 눌러 간편결제를 시작해요.",
+            easyText: "[모바일 페이 · QR]을 눌러요.",
+            targets: ["#btnPayQr"]
+          };
+        }
+        if (state.qr.paying) {
+          return {
+            ...base,
+            emoji: "⏳",
+            title: "간편결제 중이에요",
+            text: "잠시만 기다려요. 곧 결제가 끝나요.",
+            easyText: "잠시만 기다려요.",
+            targets: []
+          };
+        }
+        if (!state.qr.scanned) {
+          return {
+            ...base,
+            emoji: "📷",
+            title: "바코드를 스캔해요",
+            text: "[📱 휴대폰 바코드 스캔하기]를 눌러 스캐너에 대어요.",
+            easyText: "[휴대폰 바코드 스캔하기]를 눌러요.",
+            targets: ["#btnScanMobileQr"]
+          };
+        }
+        return {
+          ...base,
+          emoji: "✅",
+          title: "결제하기를 눌러요",
+          text: "바코드가 확인되었어요! [📱 간편결제 완료하기]를 눌러요.",
+          easyText: "[간편결제 완료하기]를 눌러요.",
+          targets: ["#btnConfirmQrPay"]
+        };
+      }
+      if (course.id === "card") {
+        const modalEl = $("cardPayModal");
+        if (!modalEl || modalEl.classList.contains("hidden")) {
+          return {
+            ...base,
+            emoji: "💳",
+            title: "카드로 계산을 시작해요",
+            text: "[💳 카드로 계산]을 눌러 카드 결제를 시작해요.",
+            easyText: "[카드로 계산]을 눌러요.",
+            targets: ["#btnPayCard"]
+          };
+        }
+        if (state.card.paying) {
+          return {
+            ...base,
+            emoji: "⏳",
+            title: "결제하고 있어요",
+            text: "잠시만 기다려요. 곧 결제가 끝나요.",
+            easyText: "잠시만 기다려요.",
+            targets: []
+          };
+        }
+        if (state.card.face === "back") {
+          return {
+            ...base,
+            emoji: "🔄",
+            title: "카드 앞면이 보이게 해요",
+            text: "금색 IC칩이 보이도록 [🔄 앞/뒤 뒤집기]를 눌러요.",
+            easyText: "[앞/뒤 뒤집기]를 눌러요.",
+            targets: ["#btnFlipCard"]
+          };
+        }
+        if ((state.card.rotation % 360) !== 0) {
+          return {
+            ...base,
+            emoji: "↻",
+            title: "IC칩을 위쪽(▲)으로 맞춰요",
+            text: "금색 IC칩이 위쪽(▲)을 보이게 [↻ 90° 돌리기]를 눌러요.",
+            easyText: "[90° 돌리기]를 눌러 IC칩을 위로 맞춰요.",
+            targets: ["#btnRotateCard"]
+          };
+        }
+        if (!state.card.inserted) {
+          return {
+            ...base,
+            emoji: "📥",
+            title: "카드를 단말기에 넣어요",
+            text: "방향이 맞았어요! [📥 단말기에 카드 넣기]를 눌러요.",
+            easyText: "[단말기에 카드 넣기]를 눌러요.",
+            targets: ["#btnInsertCard"]
+          };
+        }
+        return {
+          ...base,
+          emoji: "✅",
+          title: "결제하기를 눌러요",
+          text: "카드 인식이 끝났어요. [💳 결제하기] 버튼을 눌러요.",
+          easyText: "[결제하기]를 눌러요.",
+          targets: ["#btnConfirmCardPay"]
+        };
+      }
+
+      const cashModal = $("cashPayModal");
+      if (!cashModal || cashModal.classList.contains("hidden")) {
+        return {
+          ...base,
+          emoji: "💵",
+          title: "현금으로 계산을 시작해요",
+          text: "[💵 현금으로 계산]을 눌러 현금 결제를 시작해요.",
+          easyText: "[현금으로 계산]을 눌러요.",
+          targets: ["#btnPayCash"]
+        };
+      }
+      const changePanel = $("directChangePanel");
+      if (changePanel && !changePanel.classList.contains("hidden")) {
+        return {
+          ...base,
+          emoji: "💰",
+          title: "거스름돈을 확인해요",
+          text: "거스름돈을 확인하고 [🎉 거스름돈 받고 영수증 출력하기]를 눌러요.",
+          easyText: "[거스름돈 받고 영수증 출력하기]를 눌러요.",
+          targets: ["#btnFinishDirectChange"]
+        };
+      }
+      const { totalPrice } = getCartTotals();
+      const paid = state.directCashPlaced.reduce((a, b) => a + b, 0);
+      const rem = totalPrice - paid;
+      if (paid >= totalPrice && totalPrice > 0) {
+        return {
+          ...base,
+          emoji: "✨",
+          title: "금액이 준비됐어요",
+          text: "[💵 현금 결제하기] 버튼을 눌러 결제를 마쳐요.",
+          easyText: "[현금 결제하기]를 눌러요.",
+          targets: ["#btnConfirmDirectCash"]
+        };
+      }
+      const denom = [10000, 5000, 1000, 500, 100, 50, 10].find((d) => d <= rem) || 1000;
+      return {
+        ...base,
+        emoji: "💵",
+        title: "현금을 알맞게 넣어요",
+        text: `주문 금액은 ${formatWon(totalPrice)}이에요. [${formatWon(denom)}]을 눌러 넣어요. ${formatWon(rem)} 남았어요.`,
+        easyText: `[${formatWon(denom)}]을 눌러요. ${formatWon(rem)} 남았어요.`,
+        targets: [`#cashDirectView [data-dir-denom="${denom}"]`]
+      };
+    }
+
+    return {
+      ...base,
+      emoji: "🧾",
+      title: "영수증과 대기번호를 확인해요",
+      text: `영수증의 대기번호 [${state.orderNumber}번]을 확인했으면 [✅ 확인했어요]를 눌러요.`,
+      easyText: `대기번호 ${state.orderNumber}번을 확인하고 [확인했어요]를 눌러요.`,
+      targets: ["#orderNumberText"],
+      showDone: true
+    };
+  }
+
+  function getGuideCoachText(content) {
+    const c = content || getGuideCoachContent();
+    return state.easyMode ? (c.easyText || c.text) : c.text;
+  }
+
+  function speakGuideCurrent(force = false) {
+    if (state.playMode !== "guide") return;
+    const content = getGuideCoachContent();
+    speakKorean(`${content.title}. ${getGuideCoachText(content)}`, force);
+  }
+
+  function updateGuideCoach(scrollToTarget = false) {
+    const bar = $("guideCoachBar");
+    if (!bar) return;
+    if (state.playMode !== "guide") {
+      bar.classList.add("hidden");
+      clearGuideTargets();
+      return;
+    }
+    bar.classList.remove("hidden");
+    const content = getGuideCoachContent();
+    const idx = Math.min(GUIDE_STEPS.length - 1, Math.max(0, state.guide.stepIndex));
+    const dotsEl = $("guideStepDots");
+    if (dotsEl) {
+      dotsEl.innerHTML = GUIDE_STEPS.map((s, i) =>
+        `<span class="gcb-dot ${i < idx ? "done" : i === idx ? "current" : ""}" title="${s.label}"></span>`
+      ).join("");
+    }
+    const labelEl = $("guideStepLabel");
+    if (labelEl) labelEl.textContent = `${idx + 1}/5 · ${content.step.label}`;
+    const emojiEl = $("guideEmoji");
+    if (emojiEl) emojiEl.textContent = content.emoji;
+    const titleEl = $("guideTitle");
+    if (titleEl) titleEl.textContent = content.title;
+    const textEl = $("guideText");
+    if (textEl) textEl.textContent = getGuideCoachText(content);
+    const ftEl = $("guideFirstThen");
+    if (ftEl) {
+      ftEl.innerHTML =
+        `<span class="gcb-ft-now">지금: ${content.emoji} ${content.title}</span>` +
+        `<span class="gcb-ft-arrow">→</span>` +
+        `<span class="gcb-ft-next">다음: ${content.nextLabel}</span>`;
+    }
+    const doneBtn = $("guideDoneBtn");
+    if (doneBtn) doneBtn.classList.toggle("hidden", !content.showDone);
+    const target = setGuideTargets(content.targets);
+    if (scrollToTarget && target && target.scrollIntoView) {
+      try {
+        target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      } catch {}
+    }
+  }
+
+  function guideGentleHint(message) {
+    if (state.playMode === "guide") {
+      state.guide.gentleTaps = (state.guide.gentleTaps || 0) + 1;
+    }
+    SoundFX.gentleBoing();
+    const bar = $("guideCoachBar");
+    if (bar) {
+      bar.classList.remove("guide-nudge");
+      void bar.offsetWidth;
+      bar.classList.add("guide-nudge");
+      setTimeout(() => bar.classList.remove("guide-nudge"), 650);
+    }
+    const textEl = $("guideText");
+    if (textEl) {
+      const content = getGuideCoachContent();
+      const prev = getGuideCoachText(content);
+      textEl.textContent = message ? `${message} ${prev}` : prev;
+    }
+    if (message) speakKorean(message);
+  }
+
+  function advanceGuideStep(stepIndex, scroll = true) {
+    state.guide.stepIndex = stepIndex;
+    updateGuideCoach(scroll);
+    speakGuideCurrent(false);
+  }
+
+  function enterGuideMode() {
+    const appEl = $("app");
+    if (appEl) appEl.classList.add("guide-mode");
+    const picker = $("guideCoursePicker");
+    if (picker) picker.classList.remove("hidden");
+    const banner = $("missionBanner");
+    if (banner) banner.classList.add("hidden");
+    state.guide.active = false;
+    state.guide.stepIndex = 0;
+    state.guide.hints = 0;
+    state.guide.gentleTaps = 0;
+    state.guide.payInfo = null;
+    updateGuideCoursePicker();
+    updateGuideCoach();
+  }
+
+  function exitGuideMode() {
+    const appEl = $("app");
+    if (appEl) appEl.classList.remove("guide-mode");
+    const picker = $("guideCoursePicker");
+    if (picker) picker.classList.add("hidden");
+    state.guide.active = false;
+    clearGuideTargets();
+    const bar = $("guideCoachBar");
+    if (bar) bar.classList.add("hidden");
+    const modal = $("guideCompleteModal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function beginGuideOrder() {
+    const item = getGuideItem();
+    state.guide.active = true;
+    state.guide.stepIndex = 1;
+    state.guide.itemId = item.id;
+    state.guide.itemName = item.name;
+    state.guide.startedAt = Date.now();
+    state.guide.hints = 0;
+    state.guide.gentleTaps = 0;
+    state.guide.payInfo = null;
+    state.category = item.category === "coffee" ? "coffee" : "all";
+  }
+
+  function syncGuideCartState() {
+    if (state.playMode !== "guide" || !state.guide.active || state.screen !== "menu") return;
+    if (state.guide.stepIndex === 2 && !state.cart.length) {
+      state.guide.stepIndex = 1;
+      updateGuideCoach(true);
+      return;
+    }
+    if (state.guide.stepIndex === 2) updateGuideCoach(false);
+  }
+
+  function restartGuideCourse(nextCourseId = null) {
+    const modal = $("guideCompleteModal");
+    if (modal) modal.classList.add("hidden");
+    if (nextCourseId && GUIDE_COURSES[nextCourseId]) {
+      state.guide.courseId = nextCourseId;
+    }
+    state.cart = [];
+    state.guide.active = false;
+    state.guide.stepIndex = 0;
+    state.guide.payInfo = null;
+    state.diningType = "dine_in";
+    ["optionModal", "cardPayModal", "cashPayModal", "mobilePayModal"].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.add("hidden");
+    });
+    showScreen("welcome");
+    updateGuideCoursePicker();
+    updateGuideCoach(true);
+    speakGuideCurrent(false);
+  }
+
+  function completeGuideCourse() {
+    if (state.playMode !== "guide" || !state.guide.active) return;
+    const course = getGuideCourse();
+    const stats = state.guide.completedByCourse || { card: 0, cash: 0, qr: 0 };
+    stats[course.id] = (Number(stats[course.id]) || 0) + 1;
+    state.guide.completedByCourse = stats;
+    try { localStorage.setItem(KIOSK_GUIDE_KEY, JSON.stringify(stats)); } catch {}
+    if (window.D1Bridge && typeof window.D1Bridge.setKV === "function") {
+      window.D1Bridge.setKV(KIOSK_GUIDE_KEY, stats);
+    }
+    const durationSec = Math.max(1, Math.round((Date.now() - (state.guide.startedAt || Date.now())) / 1000));
+    const { totalPrice } = getCartTotals();
+    const itemSummary = state.cart.map((c) => `${c.name}(${c.qty}개)`).join(", ");
+    if (window.D1Bridge && typeof window.D1Bridge.saveRecord === "function") {
+      window.D1Bridge.saveRecord({
+        game: "kiosk",
+        stage: `따라하기 코스 · ${course.title}`,
+        score: 3,
+        summary: `${course.title} 5단계 완료 · ${itemSummary} · ${formatWon(totalPrice)} · ${durationSec}초`,
+        payload: {
+          playMode: "guide",
+          courseId: course.id,
+          courseTitle: course.title,
+          diningType: state.diningType,
+          methodCode: (state.guide.payInfo && state.guide.payInfo.methodCode) || "",
+          totalPrice,
+          itemId: state.guide.itemId,
+          itemName: state.guide.itemName,
+          hints: state.guide.hints,
+          gentleTaps: state.guide.gentleTaps,
+          durationSec,
+          stepsCompleted: GUIDE_STEPS.map((s) => s.id)
+        }
+      });
+    }
+    updateGuideCoursePicker();
+    const titleEl = $("guideCompleteTitle");
+    if (titleEl) titleEl.textContent = `${course.title} 완료!`;
+    const descEl = $("guideCompleteDesc");
+    if (descEl) {
+      descEl.textContent = state.guide.gentleTaps > 0
+        ? "천천히 다시 확인하며 주문부터 영수증 확인까지 끝까지 해냈어요!"
+        : "한 번에 차분하게 주문부터 영수증 확인까지 끝까지 해냈어요!";
+    }
+    const summaryEl = $("guideCompleteSummary");
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <div class="gcc-row"><span>1</span> 매장/포장 고르기 <b>${state.diningType === "dine_in" ? "매장 식사" : "포장 주문"}</b></div>
+        <div class="gcc-row"><span>2</span> 메뉴 담기 <b>${state.guide.itemName}</b></div>
+        <div class="gcc-row"><span>3</span> 장바구니 확인 <b>${formatWon(totalPrice)}</b></div>
+        <div class="gcc-row"><span>4</span> 결제하기 <b>${course.methodLabel}</b></div>
+        <div class="gcc-row"><span>5</span> 영수증 확인 <b>대기번호 ${state.orderNumber}번</b></div>
+        <div class="gcc-foot">💡 도움 받은 횟수 ${state.guide.hints}번 · 천천히 다시 확인 ${state.guide.gentleTaps}번 · ${durationSec}초</div>
+      `;
+    }
+    const otherBtn = $("guideOtherCourseBtn");
+    if (otherBtn) {
+      otherBtn.textContent = course.id === "card"
+        ? "💵 현금 결제 코스로 바꾸기"
+        : course.id === "cash"
+          ? "📱 간편결제(QR) 코스로 바꾸기"
+          : "💳 카드 결제 코스로 바꾸기";
+    }
+    const modal = $("guideCompleteModal");
+    if (modal) modal.classList.remove("hidden");
+    const doneBtn = $("guideDoneBtn");
+    if (doneBtn) doneBtn.classList.add("hidden");
+    clearGuideTargets();
+    SoundFX.fanfare();
+    VFX.launchConfetti(45);
+    speakKorean("따라하기 코스를 완료했어요! 정말 잘했어요.", true);
+  }
+
+  function renderHelpPhrases() {
+    const list = $("helpPhraseList");
+    if (!list) return;
+    list.innerHTML = HELP_PHRASES.map((p, idx) => `
+      <button type="button" class="help-phrase-btn" data-help-idx="${idx}">
+        <span class="hp-icon" aria-hidden="true">${p.emoji}</span>
+        <span>${p.text}</span>
+        <span class="hp-say">🔊 눌러서 듣기</span>
+      </button>
+    `).join("");
+    list.querySelectorAll("[data-help-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const phrase = HELP_PHRASES[Number(btn.dataset.helpIdx)];
+        if (!phrase) return;
+        SoundFX.touchPop();
+        speakKorean(phrase.text, true);
+      });
+    });
   }
 
   let priceRollRaf = null;
@@ -1154,12 +1768,18 @@
 
     bar.querySelectorAll(".cat-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (state.playMode === "guide" && state.guide.active && state.guide.stepIndex === 1 && btn.dataset.cat !== state.category) {
+          const item = getGuideItem();
+          guideGentleHint(`이번에는 [${item.name}]을 찾아 담아요. 지금 메뉴 그대로 다시 찾아볼까요?`);
+          return;
+        }
         state.category = btn.dataset.cat;
         SoundFX.categorySwipe();
         const pt = VFX.elementCenter(btn);
         VFX.burst(pt.x, pt.y, ["#f97316", "#fde047", "#10b981"], 14);
         renderCategories();
         renderMenuGrid();
+        if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
       });
     });
   }
@@ -1194,6 +1814,8 @@
       const customBadge = item.isCustom ? `<span class="item-badge crafted">🆕 추가</span>` : "";
       const bestBadge = item.best ? `<span class="item-badge best">★ 인기</span>` : "";
       const isMission = missionIds.has(item.id);
+      const isGuideTarget = state.playMode === "guide" && state.guide.active
+        && state.guide.stepIndex === 1 && state.guide.itemId === item.id;
       const cartQty = getItemCartQty(item.id);
       const cartCupsHtml = cartQty > 0
         ? `<div class="menu-cart-cups" aria-label="담긴 수량 ${cartQty}개">
@@ -1201,7 +1823,7 @@
           </div>`
         : "";
 
-      return `<article class="menu-card ${isMission ? "mission-target" : ""} ${cartQty > 0 ? "in-cart" : ""}" data-item-id="${item.id}" style="--card-tint:${item.color}28; animation-delay:${Math.min(idx * 22, 240)}ms">
+      return `<article class="menu-card ${isMission ? "mission-target" : ""} ${isGuideTarget ? "guide-target" : ""} ${cartQty > 0 ? "in-cart" : ""}" data-item-id="${item.id}" style="--card-tint:${item.color}28; animation-delay:${Math.min(idx * 22, 240)}ms">
         <div class="menu-badges">${tempBadge}${bestBadge}${customBadge}${madeBadge}</div>
         <div class="menu-illust">${renderItemSvg(item, 88)}</div>
         <div class="menu-name">${item.name}</div>
@@ -1219,6 +1841,10 @@
       const item = allItems.find((m) => m.id === id);
       card.addEventListener("click", (e) => {
         if (!item) return;
+        if (state.playMode === "guide" && state.guide.active && state.guide.stepIndex === 1 && item.id !== state.guide.itemId) {
+          guideGentleHint(`이번에는 [${state.guide.itemName}]을 찾아 담아요. 괜찮아요, 다시 해볼까요?`);
+          return;
+        }
         if (e.target.closest("[data-quick]")) {
           e.stopPropagation();
           addItemToCart(item, 1, [], 0, card);
@@ -1296,6 +1922,13 @@
     renderCart();
     renderMenuGrid();
     renderMissionBanner();
+    if (state.playMode === "guide" && state.guide.active) {
+      if (state.guide.stepIndex === 1 && item.id === state.guide.itemId) {
+        advanceGuideStep(2, true);
+      } else if (state.guide.stepIndex >= 2) {
+        syncGuideCartState();
+      }
+    }
   }
 
   // ==========================================================================
@@ -1312,6 +1945,7 @@
     const disabled = state.cart.length === 0;
     $("btnPayCard").disabled = disabled;
     $("btnPayCash").disabled = disabled;
+    if ($("btnPayQr")) $("btnPayQr").disabled = disabled;
 
     if (!state.cart.length) {
       list.innerHTML = `<div class="cart-empty">
@@ -1362,6 +1996,7 @@
         renderCart();
         renderMenuGrid();
         renderMissionBanner();
+        syncGuideCartState();
       });
     });
   }
@@ -1386,6 +2021,7 @@
     renderOptionGroups();
     updateOptionPrice();
     $("optionModal").classList.remove("hidden");
+    if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
   }
 
   function getOptionDefs(item) {
@@ -1560,6 +2196,9 @@
         statusEl.textContent = "🧭 금색 IC칩이 위쪽(▲)을 향하도록 [90° 돌리기]를 눌러 방향을 맞춰 주세요!";
       }
     }
+    if (state.playMode === "guide" && state.guide.active && state.guide.stepIndex === 3) {
+      updateGuideCoach(false);
+    }
   }
 
   function openCardPayModal() {
@@ -1575,12 +2214,17 @@
     };
     updateCardPayUI();
     $("cardPayModal").classList.remove("hidden");
+    if (state.playMode === "guide" && state.guide.active) {
+      state.guide.stepIndex = 3;
+      updateGuideCoach(true);
+    }
     speakKorean(`총 ${totalPrice.toLocaleString()}원입니다. 금색 IC칩이 앞면 위쪽을 향하도록 카드를 맞춘 뒤 단말기에 넣어 주세요.`);
   }
 
   function tryInsertCard() {
     if (state.card.inserted || state.card.paying) return;
     if (!isCardOrientedCorrectly()) {
+      if (state.playMode === "guide") state.guide.gentleTaps = (state.guide.gentleTaps || 0) + 1;
       SoundFX.gentleBoing();
       const cardEl = $("interactiveCardScene");
       if (cardEl) {
@@ -1660,16 +2304,22 @@
     setStepTracker("pay");
     $("cashTotalPill").textContent = `총 ${formatWon(totalPrice)}`;
 
-    // 미션 모드면 미션 추천 활동 탭으로, 자유 주문이면 기본 동전·지폐 직접 입력 탭으로 진입
-    const initialMode = (state.playMode === "mission" && state.mission)
-      ? state.mission.cashActivity
-      : "direct";
+    // 미션 모드면 미션 추천 활동 탭으로, 따라하기 코스는 직접 입력 탭으로, 자유 주문은 기본 동전·지폐 직접 입력 탭으로 진입
+    const initialMode = state.playMode === "guide"
+      ? "direct"
+      : (state.playMode === "mission" && state.mission)
+        ? state.mission.cashActivity
+        : "direct";
 
     initDirectCashActivity();
     initMatchActivity();
     initChangeActivity();
     switchCashTab(initialMode);
     $("cashPayModal").classList.remove("hidden");
+    if (state.playMode === "guide" && state.guide.active) {
+      state.guide.stepIndex = 3;
+      updateGuideCoach(true);
+    }
     speakKorean(
       initialMode === "direct"
         ? "현금 결제입니다. 지폐와 동전을 선택해서 주문 금액을 입력해 주세요."
@@ -1806,6 +2456,9 @@
     } else {
       payBtn.textContent = `💵 ${formatWon(paid)} 내고 결제하기 (거스름돈 ${formatWon(diff)})`;
     }
+    if (state.playMode === "guide" && state.guide.active && state.guide.stepIndex === 3) {
+      updateGuideCoach(false);
+    }
   }
 
   function showDirectCashHint() {
@@ -1842,7 +2495,7 @@
     if (change === 0) {
       $("cashPayModal").classList.add("hidden");
       completeOrder({
-        methodLabel: "현금 (동전·지폐 직접 입력)",
+        methodLabel: state.cashReceipt === "personal" ? "현금 (현금영수증 소득공제)" : "현금 (동전·지폐 직접 입력)",
         methodCode: "cash_direct",
         paidAmount: paid,
         changeAmount: 0
@@ -1858,6 +2511,7 @@
     `).join("");
     $("directChangePanel").classList.remove("hidden");
     $("btnConfirmDirectCash").classList.add("hidden");
+    if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
     speakKorean(`결제 완료! 거스름돈 ${change.toLocaleString()}원을 확인하고 받아 주세요.`);
   }
 
@@ -2343,7 +2997,9 @@
 
     // 미션 성공 여부 평가
     let missionResultText = "";
-    if (state.playMode === "mission" && state.mission) {
+    if (state.playMode === "guide") {
+      missionResultText = "🧭 따라하기 코스 결제 완료!";
+    } else if (state.playMode === "mission" && state.mission) {
       const allMatched = state.mission.targets.every((t) => {
         const cnt = state.cart.filter((c) => c.itemId === t.itemId).reduce((a, c) => a + c.qty, 0);
         return cnt >= t.qty;
@@ -2412,35 +3068,50 @@
 
     showScreen("receipt");
     SoundFX.receiptPrint();
+    const isGuideFlow = state.playMode === "guide" && state.guide.active;
+    if (isGuideFlow) {
+      state.guide.stepIndex = 4;
+      state.guide.payInfo = payInfo;
+      updateGuideCoach(true);
+    }
     setTimeout(() => {
       SoundFX.fanfare();
-      VFX.launchConfetti(120);
-      VFX.shakeScreen();
+      VFX.launchConfetti(isGuideFlow ? 40 : 120);
+      if (!isGuideFlow) VFX.shakeScreen();
     }, 300);
-    setTimeout(() => {
-      VFX.launchConfetti(60);
-    }, 950);
+    if (!isGuideFlow) {
+      setTimeout(() => {
+        VFX.launchConfetti(60);
+      }, 950);
+    }
 
-    speakKorean(`주문이 완료되었습니다. 대기번호는 ${state.orderNumber}번입니다. 감사합니다!`);
+    if (isGuideFlow) {
+      speakKorean(`결제가 끝났어요. 영수증의 대기번호 ${state.orderNumber}번을 확인하고 확인했어요 버튼을 눌러요.`);
+      speakGuideCurrent(false);
+    } else {
+      speakKorean(`주문이 완료되었습니다. 대기번호는 ${state.orderNumber}번입니다. 감사합니다!`);
+    }
 
-    // Cloudflare D1 학습 기록 저장
+    // Cloudflare D1 학습 기록 저장 (따라하기 코스는 영수증 확인 완료 시점에 별도 저장)
     if (window.D1Bridge) {
-      const itemSummary = state.cart.map((c) => `${c.name}(${c.qty}개)`).join(", ");
-      window.D1Bridge.saveRecord({
-        game: "kiosk",
-        stage: `${payInfo.methodLabel} (${state.playMode === "mission" ? "미션" : "자유주문"})`,
-        score: state.completedCount,
-        summary: `${itemSummary} · ${formatWon(totalPrice)} (${payInfo.methodLabel})`,
-        payload: {
-          playMode: state.playMode,
-          diningType: state.diningType,
-          methodCode: payInfo.methodCode,
-          totalPrice,
-          paidAmount: payInfo.paidAmount,
-          changeAmount: payInfo.changeAmount,
-          items: state.cart.map((c) => ({ itemId: c.itemId, name: c.name, qty: c.qty, unitPrice: c.unitPrice, optionsLabel: c.optionsLabel, category: c.category }))
-        }
-      });
+      if (state.playMode !== "guide") {
+        const itemSummary = state.cart.map((c) => `${c.name}(${c.qty}개)`).join(", ");
+        window.D1Bridge.saveRecord({
+          game: "kiosk",
+          stage: `${payInfo.methodLabel} (${state.playMode === "mission" ? "미션" : "자유주문"})`,
+          score: state.completedCount,
+          summary: `${itemSummary} · ${formatWon(totalPrice)} (${payInfo.methodLabel})`,
+          payload: {
+            playMode: state.playMode,
+            diningType: state.diningType,
+            methodCode: payInfo.methodCode,
+            totalPrice,
+            paidAmount: payInfo.paidAmount,
+            changeAmount: payInfo.changeAmount,
+            items: state.cart.map((c) => ({ itemId: c.itemId, name: c.name, qty: c.qty, unitPrice: c.unitPrice, optionsLabel: c.optionsLabel, category: c.category }))
+          }
+        });
+      }
       window.D1Bridge.setKV(KIOSK_COUNT_KEY, state.completedCount);
     }
   }
@@ -2449,15 +3120,21 @@
   // 14. 이벤트 바인딩 & 초기화
   // ==========================================================================
   function bindEvents() {
-    // 주문 방식 선택 (자유 vs 미션)
+    // 주문 방식 선택 (자유 vs 미션 vs 따라하기 코스)
     document.querySelectorAll(".play-mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.playMode = btn.dataset.playmode;
-        document.querySelectorAll(".play-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        $("modeBadge").textContent = state.playMode === "mission" ? "🎯 손님 미션" : "🛒 자유 주문";
+        const mode = btn.dataset.playmode;
+        if (!mode) return;
+        setPlayMode(mode);
         SoundFX.optionSelect();
         const pt = VFX.elementCenter(btn);
         VFX.burst(pt.x, pt.y, ["#f59e0b", "#fde047"], 12);
+        if (mode === "guide") {
+          enterGuideMode();
+          speakKorean("따라하기 코스를 시작해요. 화면 위 안내를 한 단계씩 따라 해 보세요.");
+        } else {
+          exitGuideMode();
+        }
       });
     });
 
@@ -2468,6 +3145,16 @@
       SoundFX.flyToCart();
       const pt = VFX.elementCenter(btn);
       VFX.burst(pt.x, pt.y, ["#487555", "#f59e0b", "#fde047"], 24);
+      if (state.playMode === "guide") {
+        beginGuideOrder();
+        renderCategories();
+        renderMenuGrid();
+        renderCart();
+        showScreen("menu");
+        updateGuideCoach(true);
+        speakGuideCurrent(false);
+        return;
+      }
       if (state.playMode === "mission") {
         generateMission();
       } else {
@@ -2514,12 +3201,17 @@
       renderCart();
       renderMenuGrid();
       renderMissionBanner();
+      syncGuideCartState();
     });
 
     // 오늘의 랜덤 추천 담기 버튼
     const surpriseBtn = $("btnSurprisePick");
     if (surpriseBtn) {
       surpriseBtn.addEventListener("click", () => {
+        if (state.playMode === "guide" && state.guide.active && state.guide.stepIndex === 1) {
+          guideGentleHint(`이번에는 [${state.guide.itemName}]을 직접 찾아 담아요.`);
+          return;
+        }
         const allItems = getActiveMenuItems();
         const pool = state.category === "all"
           ? allItems
@@ -2549,6 +3241,7 @@
     $("closeOptionModal").addEventListener("click", () => {
       SoundFX.touchPop();
       $("optionModal").classList.add("hidden");
+      if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
     });
     function adjustOptQty(delta) {
       const next = Math.max(1, Math.min(MAX_ITEM_QTY, state.optQty + delta));
@@ -2572,12 +3265,130 @@
 
     // 결제 버튼
     $("btnPayCard").addEventListener("click", () => {
+      if (state.playMode === "guide" && state.guide.active) {
+        if (state.guide.stepIndex < 2) return;
+        if (state.guide.stepIndex === 2 && getCartTotals().totalQty !== 1) {
+          guideGentleHint("이번에는 1개만 주문해요. 장바구니에서 [−] 버튼으로 1개로 맞춰요.");
+          return;
+        }
+        if (state.guide.courseId !== "card") {
+          const recCourse = getGuideCourse();
+          guideGentleHint(`이번 코스는 ${recCourse.title}예요. [${recCourse.payLabel}]을 눌러요.`);
+          return;
+        }
+      }
       SoundFX.touchPop();
       openCardPayModal();
     });
     $("btnPayCash").addEventListener("click", () => {
+      if (state.playMode === "guide" && state.guide.active) {
+        if (state.guide.stepIndex < 2) return;
+        if (state.guide.stepIndex === 2 && getCartTotals().totalQty !== 1) {
+          guideGentleHint("이번에는 1개만 주문해요. 장바구니에서 [−] 버튼으로 1개로 맞춰요.");
+          return;
+        }
+        if (state.guide.courseId !== "cash") {
+          const recCourse = getGuideCourse();
+          guideGentleHint(`이번 코스는 ${recCourse.title}예요. [${recCourse.payLabel}]을 눌러요.`);
+          return;
+        }
+      }
       SoundFX.touchPop();
       openCashPayModal();
+    });
+
+    if ($("btnPayQr")) {
+      $("btnPayQr").addEventListener("click", () => {
+        if (state.playMode === "guide" && state.guide.active) {
+          if (state.guide.stepIndex < 2) return;
+          if (state.guide.stepIndex === 2 && getCartTotals().totalQty !== 1) {
+            guideGentleHint("이번에는 1개만 주문해요. 장바구니에서 [−] 버튼으로 1개로 맞춰요.");
+            return;
+          }
+          if (state.guide.courseId !== "qr") {
+            const recCourse = getGuideCourse();
+            guideGentleHint(`이번 코스는 ${recCourse.title}예요. [${recCourse.payLabel}]을 눌러요.`);
+            return;
+          }
+        }
+        SoundFX.touchPop();
+        openMobilePayModal();
+      });
+    }
+
+    function openMobilePayModal() {
+      const { totalPrice } = getCartTotals();
+      state.qr = { scanned: false, paying: false };
+      setStepTracker("pay");
+      $("qrPayAmount").textContent = formatWon(totalPrice);
+      $("qrScannerText").textContent = "📷 바코드 스캔 대기 중...";
+      $("qrScannerUnit")?.classList.remove("scanned");
+      const btnConfirm = $("btnConfirmQrPay");
+      if (btnConfirm) {
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "📱 먼저 휴대폰 바코드를 스캔해 주세요";
+      }
+      $("mobilePayModal").classList.remove("hidden");
+      if (state.playMode === "guide" && state.guide.active) {
+        state.guide.stepIndex = 3;
+        updateGuideCoach(true);
+      }
+      speakKorean("모바일 간편결제입니다. 휴대폰 바코드 스캔하기 버튼을 눌러 보세요.");
+    }
+
+    $("closeMobilePayModal")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      $("mobilePayModal").classList.add("hidden");
+      setStepTracker("menu");
+      if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
+    });
+    $("btnScanMobileQr")?.addEventListener("click", () => {
+      if (state.qr.scanned || state.qr.paying) return;
+      state.qr.scanned = true;
+      SoundFX.comboDing(4);
+      $("qrScannerText").textContent = "✅ 바코드 인식 완료! 결제 버튼을 눌러요";
+      $("qrScannerUnit")?.classList.add("scanned");
+      const btnConfirm = $("btnConfirmQrPay");
+      if (btnConfirm) {
+        btnConfirm.disabled = false;
+        btnConfirm.textContent = `📱 ${formatWon(getCartTotals().totalPrice)} 간편결제 완료하기`;
+      }
+      const pt = VFX.elementCenter($("qrScannerUnit"));
+      VFX.burst(pt.x, pt.y, ["#10b981", "#38bdf8", "#fde047"], 18);
+      if (state.playMode === "guide" && state.guide.active) updateGuideCoach(true);
+      speakKorean("바코드가 확인되었어요. 간편결제 완료하기를 눌러요.");
+    });
+    $("btnConfirmQrPay")?.addEventListener("click", () => {
+      if (!state.qr.scanned || state.qr.paying) return;
+      state.qr.paying = true;
+      const btnConfirm = $("btnConfirmQrPay");
+      if (btnConfirm) {
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "⏳ 간편결제 승인 중...";
+      }
+      if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
+      setTimeout(() => {
+        state.qr.paying = false;
+        $("mobilePayModal").classList.add("hidden");
+        const { totalPrice } = getCartTotals();
+        completeOrder({
+          methodLabel: "모바일 간편결제 (QR·바코드)",
+          methodCode: "mobile_qr",
+          paidAmount: totalPrice,
+          changeAmount: 0
+        });
+      }, 650);
+    });
+
+    document.querySelectorAll(".cash-receipt-bar .crb-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cashReceipt = btn.dataset.cr === "personal" ? "personal" : "none";
+        document.querySelectorAll(".cash-receipt-bar .crb-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.cr === state.cashReceipt);
+        });
+        SoundFX.touchPop();
+        speakKorean(state.cashReceipt === "personal" ? "현금영수증 소득공제로 발급해요." : "현금영수증은 발급하지 않아요.");
+      });
     });
 
     // 카드 결제 모달 (방향 맞추기 + 단말기 삽입 + 결제하기 버튼)
@@ -2585,6 +3396,7 @@
       SoundFX.touchPop();
       $("cardPayModal").classList.add("hidden");
       setStepTracker("menu");
+      if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
     });
     $("btnRotateCard").addEventListener("click", () => {
       if (state.card.inserted || state.card.paying) return;
@@ -2632,9 +3444,14 @@
       SoundFX.touchPop();
       $("cashPayModal").classList.add("hidden");
       setStepTracker("menu");
+      if (state.playMode === "guide" && state.guide.active) updateGuideCoach(false);
     });
     document.querySelectorAll(".cash-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (state.playMode === "guide" && state.guide.active && btn.dataset.cashmode !== "direct") {
+          guideGentleHint("이번 코스에서는 동전과 지폐를 직접 넣는 방법을 연습해요.");
+          return;
+        }
         SoundFX.categorySwipe();
         switchCashTab(btn.dataset.cashmode);
       });
@@ -2669,7 +3486,7 @@
       VFX.burst(pt.x, pt.y, ["#10b981", "#fde047", "#38bdf8"], 30);
       $("cashPayModal").classList.add("hidden");
       completeOrder({
-        methodLabel: "현금 (동전·지폐 직접 입력)",
+        methodLabel: state.cashReceipt === "personal" ? "현금 (현금영수증 소득공제)" : "현금 (동전·지폐 직접 입력)",
         methodCode: "cash_direct",
         paidAmount: paid,
         changeAmount: change
@@ -2741,6 +3558,20 @@
     $("btnNewOrder").addEventListener("click", () => {
       SoundFX.touchPop();
       state.cart = [];
+      if (state.playMode === "guide") {
+        state.guide.active = false;
+        state.guide.stepIndex = 0;
+        state.guide.payInfo = null;
+        state.diningType = "dine_in";
+        ["optionModal", "cardPayModal", "cashPayModal", "guideCompleteModal"].forEach((id) => {
+          const el = $(id);
+          if (el) el.classList.add("hidden");
+        });
+        showScreen("welcome");
+        updateGuideCoursePicker();
+        updateGuideCoach(true);
+        return;
+      }
       showScreen("welcome");
     });
 
@@ -2780,6 +3611,87 @@
       $("welcomeSubText").innerHTML = state.easyMode
         ? "마시고 싶은 음료를 고르고, <strong>돈을 맞춰 내거나 거스름돈</strong>을 받아 보세요!"
         : "메뉴를 고르고 장바구니에 담은 뒤, <strong>카드 결제</strong>나 <strong>현금(화폐 짝짓기 · 거스름돈 계산)</strong>을 체험해 보세요.";
+      if (state.playMode === "guide") updateGuideCoach(false);
+    });
+
+    // 따라하기 코스 결제 방법 선택
+    document.querySelectorAll(".guide-course-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const id = chip.dataset.guidecourse;
+        if (!GUIDE_COURSES[id]) return;
+        state.guide.courseId = id;
+        SoundFX.optionSelect();
+        updateGuideCoursePicker();
+        if (state.playMode === "guide") {
+          updateGuideCoach(false);
+          speakKorean(`${GUIDE_COURSES[id].title}로 바꿨어요.`);
+        }
+      });
+    });
+
+    // 따라하기 코치 바 버튼
+    $("guideSpeakBtn")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      speakGuideCurrent(true);
+    });
+    $("guideHintBtn")?.addEventListener("click", () => {
+      if (state.playMode !== "guide") return;
+      state.guide.hints = (state.guide.hints || 0) + 1;
+      SoundFX.optionSelect();
+      const bar = $("guideCoachBar");
+      if (bar) {
+        bar.classList.remove("guide-nudge");
+        void bar.offsetWidth;
+        bar.classList.add("guide-nudge");
+      }
+      updateGuideCoach(true);
+      speakGuideCurrent(true);
+    });
+    $("guideDoneBtn")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      completeGuideCourse();
+    });
+    $("guideExitBtn")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      setPlayMode("free");
+      exitGuideMode();
+      speakKorean("따라하기 코스를 멈추고 자유 주문으로 바꿨어요.");
+    });
+
+    // 따라하기 코스 완료 모달 버튼
+    $("guideAgainBtn")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      restartGuideCourse();
+    });
+    $("guideOtherCourseBtn")?.addEventListener("click", () => {
+      SoundFX.optionSelect();
+      const next = state.guide.courseId === "card" ? "cash" : state.guide.courseId === "cash" ? "qr" : "card";
+      restartGuideCourse(next);
+    });
+    $("guideFreeBtn")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      const modal = $("guideCompleteModal");
+      if (modal) modal.classList.add("hidden");
+      setPlayMode("free");
+      exitGuideMode();
+      state.cart = [];
+      showScreen("welcome");
+      speakKorean("자유 주문으로 바꿨어요. 원하는 메뉴를 골라 보세요.");
+    });
+
+    // 도움 요청 카드
+    $("helpBtn")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      const modal = $("helpModal");
+      if (modal) modal.classList.remove("hidden");
+    });
+    $("closeHelpModal")?.addEventListener("click", () => {
+      SoundFX.touchPop();
+      const modal = $("helpModal");
+      if (modal) modal.classList.add("hidden");
+    });
+    $("helpModal")?.addEventListener("click", (e) => {
+      if (e.target === $("helpModal")) $("helpModal").classList.add("hidden");
     });
   }
 
@@ -2790,6 +3702,7 @@
     $("voiceBtn").classList.toggle("active", state.voiceEnabled);
     $("voiceBtn").textContent = state.voiceEnabled ? "🔊 음성: 켜짐" : "🔊 음성: 꺼짐";
     $("easyBtn").classList.toggle("active", state.easyMode);
+    if (state.playMode === "guide") updateGuideCoach(false);
   }
 
   function syncCafeDrinksFromAllSources() {
@@ -2805,6 +3718,8 @@
     updateScoreBadge(false);
     bindEvents();
     renderCafeSyncStatus();
+    renderHelpPhrases();
+    updateGuideCoursePicker();
 
     // 다른 탭에서 카페실습이나 교사 메뉴 관리 변경 시 실시간 반영
     window.addEventListener("storage", (e) => {

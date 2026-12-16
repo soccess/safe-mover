@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { setupAAARenderer, makeWoodTextures, makeTileTextures, makePrecisionMatTexture, createAmbientMotes } from '../assets/aaa_three.js';
 
 // ============================================================================
 // 1. 작업 품목 및 과제분석 데이터 정의 (한국 작업장 표준 콘센트 조립 8종)
@@ -19,7 +20,8 @@ const CASE_LABELS = {
   tap3: '3구 멀티탭 케이스',
   tap4: '4구 멀티탭 케이스',
   plug: '접지 플러그 하우징',
-  pack: '검수용 멀티탭 본체'
+  pack: '검수용 멀티탭 본체',
+  qc: '입고 부품 검수 트레이'
 };
 
 const RECIPES = {
@@ -193,11 +195,33 @@ const RECIPES = {
     needsPacking: false,
     needsShutter: false,
     needsLabel: true,
+    needsFitCheck: true,
     steps: [
       { target: 'base_case', label: '완제품 올리기', emoji: '📦', prompt: '검수할 멀티탭 본체를 작업대 지그에 올려요.' },
       { target: 'tester', label: '최종 통전 검사', emoji: '⚡', prompt: '통전 검사기로 누전과 전원 이상이 없는지 검사해요.' },
+      { target: 'fit_check', label: '외관·체결력 검수', emoji: '🔎', prompt: '플러그 체결력과 덮개 틈새·나사 돌출이 없는지 확인해요.' },
       { target: 'label', label: 'KC라벨 · 선 묶기', emoji: '🏷️', prompt: 'KC 안전 라벨을 붙이고 전원선을 깔끔히 묶어요.' },
       { target: 'finish_box', label: '포장 완료 담기', emoji: '✅', prompt: '검수와 포장을 마쳤어요! 출하 완성함에 담아요.' }
+    ]
+  },
+  qc_parts_sort: {
+    name: '불량 부품 선별 · 안전 검수',
+    emoji: '🔍',
+    category: 'plug_pack',
+    caseType: 'qc',
+    needsSwitch: false,
+    needsCord: false,
+    needsPacking: false,
+    needsShutter: false,
+    needsLabel: false,
+    needsRejectSort: true,
+    needsFitCheck: true,
+    steps: [
+      { target: 'base_case', label: '검수 트레이 올리기', emoji: '📦', prompt: '입고된 부품 트레이를 작업대 지그 위에 올려놓아요.' },
+      { target: 'reject_bin', label: '불량 부품 분리하기', emoji: '🚫', prompt: '금이 간 케이스와 녹슨 단자를 골라 빨간 불량함에 분리해요.' },
+      { target: 'tester', label: '정상품 통전 검사', emoji: '⚡', prompt: '남은 정상 부품을 통전 검사기로 확인해 초록불을 봐요.' },
+      { target: 'fit_check', label: '외관·체결력 확인', emoji: '🔎', prompt: '외관 균열과 플러그 체결력이 알맞은지 마지막으로 확인해요.' },
+      { target: 'finish_box', label: '합격품 완성함 담기', emoji: '✅', prompt: '불량 선별과 안전 검수 완료! 합격품을 완성함에 담아요.' }
     ]
   }
 };
@@ -213,7 +237,9 @@ const TOOL_BUTTONS = [
   { id: 'top_cover', label: '상단 덮개', emoji: '⬜' },
   { id: 'screw', label: '조립 나사', emoji: '🔩' },
   { id: 'driver', label: '전동 드라이버', emoji: '🪛' },
+  { id: 'reject_bin', label: '불량 부품함', emoji: '🚫' },
   { id: 'tester', label: '통전 검사기', emoji: '⚡' },
+  { id: 'fit_check', label: '체결·외관 검수', emoji: '🔎' },
   { id: 'label', label: 'KC라벨 · 타이', emoji: '🏷️' },
   { id: 'finish_box', label: '완성함 담기', emoji: '✅' }
 ];
@@ -229,8 +255,10 @@ const EASY_STEP_MAP = {
   top_cover: { label: '윗 뚜껑 닫기', prompt: '하얀 윗 뚜껑을 빈틈없이 덮어 닫아요.' },
   screw: { label: '나사 넣기', prompt: '작은 나사를 구멍에 하나씩 넣어요.' },
   driver: { label: '나사 돌리기', prompt: '전동 드라이버를 눌러 나사를 튼튼하게 조여요.' },
+  reject_bin: { label: '불량 빼기', prompt: '금 가거나 녹슨 불량 부품을 빨간 상자에 빼요.' },
   tester: { label: '전기 검사하기', prompt: '검사기를 눌러 초록불이 켜지는지 확인해요.' },
-  label: { label: '스티커 · 줄 묶기', prompt: '안전 스티커를 붙이고 전선을 예쁘게 묶어요.' },
+  fit_check: { label: '외관·끼움 확인', prompt: '플러그가 잘 꽂히고 틈이 없는지 확인해요.' },
+  label: '스티커 · 줄 묶기' ? { label: '스티커 · 줄 묶기', prompt: '안전 스티커를 붙이고 전선을 예쁘게 묶어요.' } : null,
   finish_box: { label: '완성 상자 넣기', prompt: '다 만든 콘센트를 완성 상자에 넣어요!' }
 };
 
@@ -262,8 +290,10 @@ function createInitialCraft() {
     coverAdded: false,
     screwAdded: false,
     screwDriven: false,
+    rejectedSorted: false,
     tested: false,
     testPassed: false,
+    fitChecked: false,
     labelAdded: false,
     spilled: false,
     mistakes: [],
@@ -297,11 +327,38 @@ const state = {
 // ============================================================================
 let audioCtx = null;
 let noiseBuffer = null;
+let audioMaster = null;
 
 function getAudioCtx() {
   if (!state.soundEnabled) return null;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4.5;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.14;
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.95;
+
+      const delay = audioCtx.createDelay(0.35);
+      delay.delayTime.value = 0.065;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2000;
+      const rvGain = audioCtx.createGain();
+      rvGain.gain.value = 0.18;
+
+      comp.connect(masterGain);
+      comp.connect(delay);
+      delay.connect(lp);
+      lp.connect(rvGain);
+      rvGain.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      audioMaster = comp;
+    }
     if (audioCtx.state === 'suspended') audioCtx.resume();
     if (!noiseBuffer) {
       const len = Math.floor(audioCtx.sampleRate * 1.2);
@@ -328,7 +385,7 @@ function playSoftTone(freq = 523.25, duration = 0.14, type = 'sine', vol = 0.06,
     gain.gain.linearRampToValueAtTime(vol, t + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(audioMaster || ctx.destination);
     osc.start(t);
     osc.stop(t + duration + 0.02);
   } catch {}
@@ -363,7 +420,7 @@ function playDriverSound() {
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.58);
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(audioMaster || ctx.destination);
     osc.start(t);
     osc.stop(t + 0.6);
     // 토크 클러치 딸깍
@@ -432,12 +489,23 @@ camera.position.set(0, 1.82, 2.28);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
 container.appendChild(renderer.domElement);
+
+let aaaPipeline = null;
+const workshopMotes = createAmbientMotes(THREE, scene, {
+  count: 28, color: 0xe0f2fe, minX: -1.8, maxX: 1.8, minY: 1.05, maxY: 2.25, minZ: -0.9, maxZ: 0.7, size: 0.02
+});
+setupAAARenderer(THREE, renderer, scene, camera, {
+  envIntensity: 0.65,
+  toneMappingExposure: 1.06,
+  bloomStrength: 0.17,
+  bloomRadius: 0.30,
+  bloomThreshold: 0.88
+}).then((pipe) => {
+  aaaPipeline = pipe;
+  aaaPipeline.setLowStimulation(Boolean(state.slowPace));
+  aaaPipeline.setSize(container.clientWidth, container.clientHeight);
+});
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.02, 0.05);
@@ -567,10 +635,11 @@ const prepSpot = new THREE.PointLight(0xffffff, 0.9, 3.5);
 prepSpot.position.set(0, 1.88, 0.32);
 scene.add(prepSpot);
 
-// 바닥과 벽 (깔끔한 작업실 배경)
+// 바닥과 벽 (AAA 절차적 타일 & 작업실 몰딩)
+const olFloorTex = makeTileTextures(THREE, { bgHex: '#dbe3ec', groutHex: '#b8c4d1', tiles: 4, repeatX: 7, repeatY: 5 });
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(16, 12),
-  new THREE.MeshStandardMaterial({ color: 0xdbe3ec, roughness: 0.85 })
+  new THREE.MeshStandardMaterial({ map: olFloorTex.map, bumpMap: olFloorTex.bumpMap, bumpScale: 0.007, roughness: 0.62, metalness: 0.06 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
@@ -785,11 +854,12 @@ highlightBeacon.rotation.x = Math.PI;
 highlightBeacon.visible = false;
 scene.add(highlightBeacon);
 
-// 중앙 조립 지그 (정전기 방지 그린 실리콘 조립 매트 + 가이드 블록)
+// 중앙 조립 지그 (정전기 방지 그린 실리콘 조립 매트 + 정밀 눈금 그리드)
 const jigGroup = new THREE.Group();
+const esdTex = makePrecisionMatTexture(THREE, { bgHex: '#0f766e', lineHex: 'rgba(204,251,241,0.22)' });
 const esdMat = new THREE.Mesh(
   new THREE.BoxGeometry(0.56, 0.014, 0.34),
-  new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.65 })
+  new THREE.MeshStandardMaterial({ map: esdTex, roughness: 0.52 })
 );
 esdMat.position.y = 0.007;
 esdMat.receiveShadow = true;
@@ -837,7 +907,9 @@ const partGroups = {
   shutter: new THREE.Group(),
   cover: new THREE.Group(),
   screw: new THREE.Group(),
-  label: new THREE.Group()
+  label: new THREE.Group(),
+  defect: new THREE.Group(),
+  fitGauge: new THREE.Group()
 };
 Object.values(partGroups).forEach((g) => {
   g.visible = false;
@@ -895,7 +967,8 @@ function getCaseSpecs(caseType) {
     tap3: { holes: 3, w: 0.34, h: 0.042, d: 0.115, hasSwitch: 'master', hasCord: true, isPlug: false, isSplash: false },
     tap4: { holes: 4, w: 0.42, h: 0.042, d: 0.125, hasSwitch: 'individual', hasCord: true, isPlug: false, isSplash: false },
     plug: { holes: 1, w: 0.11, h: 0.036, d: 0.08, hasSwitch: false, hasCord: true, isPlug: true, isSplash: false },
-    pack: { holes: 3, w: 0.34, h: 0.044, d: 0.115, hasSwitch: 'master', hasCord: true, isPlug: false, isSplash: false }
+    pack: { holes: 3, w: 0.34, h: 0.044, d: 0.115, hasSwitch: 'master', hasCord: true, isPlug: false, isSplash: false },
+    qc: { holes: 2, w: 0.28, h: 0.042, d: 0.12, hasSwitch: false, hasCord: true, isPlug: false, isSplash: false }
   };
   return specs[caseType] || specs.wall1;
 }
@@ -1115,8 +1188,8 @@ function buildAssemblyGeometry(caseType) {
   tie.position.set(-spec.w / 2 - 0.07, 0.02, 0.07);
   partGroups.label.add(kcTag, kcMark, tie);
 
-  // 검수 포장 품목(pack)은 처음부터 완제품 형태로 시작할 수 있도록 준비
-  if (caseType === 'pack') {
+  // 검수 포장 품목(pack) 및 불량 선별 품목(qc) 3D 상태 구성
+  if (caseType === 'pack' || caseType === 'qc') {
     partGroups.terminal.visible = true;
     partGroups.ground.visible = true;
     partGroups.switches.visible = true;
@@ -1126,6 +1199,28 @@ function buildAssemblyGeometry(caseType) {
     partGroups.screw.visible = true;
     partGroups.screw.children.forEach((sc) => { sc.position.y = sc.userData.drivenY; });
   }
+  if (caseType === 'qc') {
+    const crackBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.022, 0.055),
+      new THREE.MeshStandardMaterial({ color: 0xfca5a5, roughness: 0.6 })
+    );
+    crackBox.position.set(-0.08, 0.06, 0.02);
+    crackBox.rotation.y = 0.25;
+    const rustTerm = new THREE.Mesh(
+      new THREE.BoxGeometry(0.065, 0.014, 0.022),
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85, metalness: 0.4 })
+    );
+    rustTerm.position.set(0.08, 0.056, -0.01);
+    rustTerm.rotation.y = -0.3;
+    partGroups.defect.add(crackBox, rustTerm);
+    partGroups.defect.visible = true;
+  }
+  const gaugePlug = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.022, 0.024, 0.036, 18),
+    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35 })
+  );
+  gaugePlug.position.set(0, 0.064, 0);
+  partGroups.fitGauge.add(gaugePlug);
 }
 
 // ============================================================================
@@ -1160,9 +1255,10 @@ function createPartsTray(colorHex, w = 0.22, d = 0.16) {
 
 async function initWorkshopScene() {
   // 넓은 작업대 상판 (틈 없이 깔끔한 라이트 우드 & 스틸 프레임)
+  const olBenchTex = makeWoodTextures(THREE, { baseHex: '#eef2f6', grainHex: '#dce3ec', darkHex: '#cbd5e1', repeatX: 4, repeatY: 1 });
   const counterTop = new THREE.Mesh(
     new THREE.BoxGeometry(3.64, 0.04, 0.92),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42, metalness: 0.06 })
+    new THREE.MeshStandardMaterial({ map: olBenchTex.map, bumpMap: olBenchTex.bumpMap, bumpScale: 0.002, roughness: 0.32, metalness: 0.12 })
   );
   counterTop.position.set(0, COUNTER_Y - 0.02, 0.04);
   counterTop.receiveShadow = true;
@@ -1422,6 +1518,27 @@ async function initWorkshopScene() {
   scene.add(finishBoxGroup);
   registerInteractive(finishBoxGroup, 'finish_box', '완성함 (검수 완료)', new THREE.Vector3(0.76, COUNTER_Y + 0.012, 0.26));
 
+  // 14) 불량 부품 분리함 (우측 맨 앞)
+  const rejectBinGroup = new THREE.Group();
+  const rejectTray = createPartsTray(0xdc2626, 0.22, 0.18);
+  rejectBinGroup.add(rejectTray);
+  rejectBinGroup.position.set(1.24, COUNTER_Y, 0.26);
+  scene.add(rejectBinGroup);
+  registerInteractive(rejectBinGroup, 'reject_bin', '불량 부품함 (균열·녹 분리)', new THREE.Vector3(1.24, COUNTER_Y + 0.012, 0.26));
+
+  // 15) 플러그 체결력·외관 검수 게이지 (중앙 우측 앞)
+  const fitCheckGroup = new THREE.Group();
+  const fitTray = createPartsTray(0x0284c7, 0.20, 0.16);
+  const fitPlug = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.024, 0.026, 0.038, 18),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 })
+  );
+  fitPlug.position.y = 0.032;
+  fitCheckGroup.add(fitTray, fitPlug);
+  fitCheckGroup.position.set(0.36, COUNTER_Y, 0.26);
+  scene.add(fitCheckGroup);
+  registerInteractive(fitCheckGroup, 'fit_check', '외관·체결력 검수 게이지', new THREE.Vector3(0.36, COUNTER_Y + 0.012, 0.26));
+
   buildAssemblyGeometry(getCurrentRecipe().caseType);
   renderUI();
 }
@@ -1550,7 +1667,7 @@ function handlePracticumAction(actionId, extra = {}) {
       showGuidance('이미 작업대 지그에 케이스가 올라가 있어요! 바꾸려면 🧹 작업대 정리를 눌러요.', '📦', true);
       return;
     }
-    const chosenCase = extra.caseType || (recipe.caseType === 'pack' ? 'pack' : null);
+    const chosenCase = extra.caseType || ((recipe.caseType === 'pack' || recipe.caseType === 'qc') ? recipe.caseType : null);
     if (!chosenCase) {
       state.awaitingCasePick = true;
       renderUI();
@@ -1668,7 +1785,7 @@ function handlePracticumAction(actionId, extra = {}) {
       return;
     }
     const missing = [];
-    if (recipe.caseType !== 'pack') {
+    if (recipe.caseType !== 'pack' && recipe.caseType !== 'qc') {
       if (!craft.terminalAdded) missing.push('전원 단자');
       if (!craft.groundAdded) missing.push('접지 단자');
       if (recipe.needsSwitch && !craft.switchAdded) missing.push('스위치');
@@ -1706,11 +1823,18 @@ function handlePracticumAction(actionId, extra = {}) {
     return;
   }
 
+  if (actionId === 'reject_bin') {
+    craft.rejectedSorted = true;
+    craft.log.push('reject_bin');
+    executeStep('reject_bin', { skipAdvance: true });
+    return;
+  }
+
   if (actionId === 'tester') {
     craft.tested = true;
     craft.log.push('tester');
-    const isPack = recipe.caseType === 'pack';
-    const hasCore = isPack || (
+    const isPackOrQc = recipe.caseType === 'pack' || recipe.caseType === 'qc';
+    const hasCore = isPackOrQc || (
       craft.terminalAdded &&
       craft.groundAdded &&
       (!recipe.needsSwitch || craft.switchAdded) &&
@@ -1723,6 +1847,16 @@ function handlePracticumAction(actionId, extra = {}) {
       recordMistake('test_fail', '통전 검사 불합격! 단자·접지·코드·덮개·나사 조립이 빠진 부분이 있어요.', '🔴');
     }
     executeStep('tester', { skipAdvance: true, testPass: hasCore });
+    return;
+  }
+
+  if (actionId === 'fit_check') {
+    if (!craft.coverAdded && recipe.caseType !== 'pack' && recipe.caseType !== 'qc') {
+      recordMistake('fit_before_cover', '덮개를 닫고 나사를 조인 뒤에 외관·체결력 검수를 해야 해요!');
+    }
+    craft.fitChecked = true;
+    craft.log.push('fit_check');
+    executeStep('fit_check', { skipAdvance: true });
     return;
   }
 
@@ -1754,7 +1888,7 @@ function evaluatePracticumAssembly(recipe) {
     issues++;
   }
 
-  if (recipe.caseType !== 'pack') {
+  if (recipe.caseType !== 'pack' && recipe.caseType !== 'qc') {
     if (c.terminalAdded) checks.push({ ok: true, text: '전원 단자(버스바)를 정확히 끼웠어요.' });
     else { checks.push({ ok: false, text: '전원 단자가 빠졌어요!' }); issues++; }
 
@@ -1783,6 +1917,16 @@ function evaluatePracticumAssembly(recipe) {
 
     if (c.screwAdded && c.screwDriven) checks.push({ ok: true, text: '조립 나사를 드라이버로 튼튼하게 조였어요.' });
     else { checks.push({ ok: false, text: '조립 나사 끼우기 및 드라이버 조이기가 빠졌어요!' }); issues++; }
+  }
+
+  if (recipe.needsRejectSort) {
+    if (c.rejectedSorted) checks.push({ ok: true, text: '금 간 케이스·녹슨 단자 불량을 분리했어요.' });
+    else { checks.push({ ok: false, text: '불량 부품 분리가 빠졌어요!' }); issues++; }
+  }
+
+  if (recipe.needsFitCheck) {
+    if (c.fitChecked) checks.push({ ok: true, text: '외관 틈새와 플러그 체결력을 확인했어요.' });
+    else { checks.push({ ok: false, text: '외관·체결력 검수가 빠졌어요!' }); issues++; }
   }
 
   if (recipe.needsLabel) {
@@ -1849,7 +1993,9 @@ function executeStep(actionId, opts = {}) {
     else if (actionId === 'top_cover') craft.coverAdded = true;
     else if (actionId === 'screw') craft.screwAdded = true;
     else if (actionId === 'driver') craft.screwDriven = true;
+    else if (actionId === 'reject_bin') craft.rejectedSorted = true;
     else if (actionId === 'tester') { craft.tested = true; craft.testPassed = true; }
+    else if (actionId === 'fit_check') craft.fitChecked = true;
     else if (actionId === 'label') craft.labelAdded = true;
   }
 
@@ -2035,6 +2181,16 @@ function executeStep(actionId, opts = {}) {
       }
     };
     requestAnimationFrame(animTest);
+  } else if (actionId === 'reject_bin') {
+    playSnapSound();
+    partGroups.defect.visible = false;
+    spawn3DSparkles(new THREE.Vector3(1.24, COUNTER_Y + 0.12, 0.26), 12, 0xef4444);
+    finishStep();
+  } else if (actionId === 'fit_check') {
+    animatePartDrop(partGroups.fitGauge, 0x0ea5e9, playSnapSound, () => {
+      partGroups.fitGauge.visible = false;
+      finishStep();
+    });
   } else if (actionId === 'label') {
     animatePartDrop(partGroups.label, 0xfacc15, playSnapSound, finishStep);
   } else if (actionId === 'finish_box') {
@@ -2569,6 +2725,44 @@ if (reopenGuidanceBtn) {
   });
 }
 
+const safetyCheckBtn = document.getElementById('safetyCheckBtn');
+const safetyCheckModal = document.getElementById('safetyCheckModal');
+const confirmSafetyBtn = document.getElementById('confirmSafetyBtn');
+const closeSafetyBtn = document.getElementById('closeSafetyBtn');
+const safetyDoneSet = new Set();
+if (safetyCheckBtn && safetyCheckModal) {
+  safetyCheckBtn.addEventListener('click', () => {
+    safetyCheckModal.classList.remove('hidden');
+    speakKorean('작업 전 안전 수칙 3가지를 하나씩 눌러 확인해요.');
+  });
+  safetyCheckModal.querySelectorAll('.safety-item-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.safe;
+      safetyDoneSet.add(idx);
+      btn.classList.add('checked');
+      btn.querySelector('.si-badge').textContent = '완료 ✓';
+      playSoftTone(784, 0.1, 'sine', 0.05);
+      if (confirmSafetyBtn) {
+        const allOk = safetyDoneSet.size >= 3;
+        confirmSafetyBtn.disabled = !allOk;
+        confirmSafetyBtn.textContent = allOk ? '✅ 안전 준비 완료! 작업 시작하기' : `✅ ${3 - safetyDoneSet.size}가지 더 눌러 확인해요`;
+      }
+    });
+  });
+  if (confirmSafetyBtn) {
+    confirmSafetyBtn.addEventListener('click', () => {
+      safetyCheckModal.classList.add('hidden');
+      safetyCheckBtn.classList.add('active');
+      safetyCheckBtn.textContent = '🦺 안전 ✓';
+      playSuccessChime();
+      showGuidance('안전 준비 완료! 이제 차분하게 콘센트 조립을 시작해요.', '🦺', false);
+    });
+  }
+  if (closeSafetyBtn) {
+    closeSafetyBtn.addEventListener('click', () => safetyCheckModal.classList.add('hidden'));
+  }
+}
+
 const quickBreakBtn = document.getElementById('quickBreakBtn');
 const breakModal = document.getElementById('breakModal');
 const resumeBreakBtn = document.getElementById('resumeBreakBtn');
@@ -2646,7 +2840,8 @@ function syncOutletStageViewport() {
   camera.fov = getResponsiveFov();
   camera.aspect = container.clientWidth / Math.max(container.clientHeight, 1);
   camera.updateProjectionMatrix();
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  if (aaaPipeline) aaaPipeline.setSize(container.clientWidth, container.clientHeight);
+  else renderer.setSize(container.clientWidth, container.clientHeight);
   if (state.cameraViewMode === 'overview') {
     focusOverviewCamera(250);
   } else {
@@ -2699,8 +2894,15 @@ function animate() {
     sp.mesh.scale.set(s, s, s);
   }
 
+  workshopMotes.setVisible(!state.slowPace);
+  workshopMotes.update(t);
   controls.update();
-  renderer.render(scene, camera);
+  if (aaaPipeline) {
+    aaaPipeline.setLowStimulation(Boolean(state.slowPace));
+    aaaPipeline.render();
+  } else {
+    renderer.render(scene, camera);
+  }
 }
 
 initWorkshopScene();

@@ -212,13 +212,13 @@ p.sub {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
   gap: 18px;
   text-align: center;
 }
 
 .grid.grid-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .grid.grid-2 {
@@ -253,6 +253,7 @@ p.sub {
 .card:nth-child(2) { animation-delay: 0.13s; }
 .card:nth-child(3) { animation-delay: 0.21s; }
 .card:nth-child(4) { animation-delay: 0.29s; }
+.card:nth-child(5) { animation-delay: 0.35s; }
 
 .card::before {
   content: "";
@@ -333,6 +334,12 @@ p.sub {
   box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
 }
 
+.card.harbor h2 { color: #3730A3; }
+.card.harbor .go {
+  background: linear-gradient(135deg, #06b6d4, #4f46e5);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.38);
+}
+
 .card.emotion h2 { color: #5D4DA9; }
 .card.emotion .go {
   background: linear-gradient(135deg, #7665C5, #5D4DA9);
@@ -361,6 +368,12 @@ p.sub {
 .card.library .go {
   background: linear-gradient(135deg, #2563EB, #1E40AF);
   box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+}
+
+.card.store h2 { color: #047857; }
+.card.store .go {
+  background: linear-gradient(135deg, #10B981, #059669);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
 }
 
 /* SVG Animations inside Portal */

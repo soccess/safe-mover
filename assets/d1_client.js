@@ -34,7 +34,8 @@
     cafe: "마음카페 3D",
     outlet: "콘센트 조립 실습실",
     kiosk: "마음카페 키오스크",
-    library: "우리 도서관 3D 실습실"
+    library: "우리 도서관 3D 실습실",
+    store: "해피24 편의점 실습실"
   };
 
   const SAFE_MOVER_CUSTOM_KEY = "safe_mover.custom_words.v1";
@@ -450,6 +451,9 @@
     if (p.includes("/cafe")) return "cafe";
     if (p.includes("/outlet")) return "outlet";
     if (p.includes("/kiosk")) return "kiosk";
+    if (p.includes("/store")) return "store";
+    if (p.includes("library")) return "library";
+    if (p.includes("math_harbor")) return "math_harbor";
     return "";
   }
 
@@ -1125,6 +1129,8 @@
                   <option value="cafe">마음카페 3D</option>
                   <option value="outlet">콘센트 조립 실습실</option>
                   <option value="kiosk">마음카페 키오스크</option>
+                  <option value="library">우리 도서관 3D 실습실</option>
+                  <option value="store">해피24 편의점 실습실</option>
                 </select>
                 <select id="d1FilterClass" class="d1-input"><option value="">전체 반</option></select>
                 <select id="d1FilterChar" class="d1-input"><option value="">전체 캐릭터</option></select>
@@ -2087,7 +2093,7 @@
             <h2>🛡️ 맞춤 학습 지원 설정</h2>
             <button type="button" class="d1-close-btn" data-close-modal="d1SpedModal">닫기</button>
           </div>
-          <div style="font-size:13px;color:#475569;margin-bottom:8px">여기서 설정한 내용은 4개 학습 활동 전체에 바로 적용됩니다.</div>
+          <div style="font-size:13px;color:#475569;margin-bottom:8px">여기서 설정한 내용은 모든 학습 활동에 바로 적용됩니다.</div>
           <div class="d1-sped-list">
             <label class="d1-sped-item">
               <div>

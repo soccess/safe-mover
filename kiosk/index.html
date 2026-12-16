@@ -79,12 +79,36 @@
         <button type="button" id="soundBtn" class="pill-btn active" title="게임 효과음 켜기/끄기">🔔 효과음: 켜짐</button>
         <button type="button" id="voiceBtn" class="pill-btn" title="음성 안내 켜기/끄기">🔊 음성: 꺼짐</button>
         <button type="button" id="easyBtn" class="pill-btn" title="쉬운 말 안내">📖 쉬운말</button>
+        <button type="button" id="helpBtn" class="pill-btn help-pill" title="도움이 필요할 때 여는 도움 카드">🙋 도움</button>
         <button type="button" id="fullscreenBtn" class="pill-btn fs-pill" title="전체화면으로 크게 보기">⛶ 전체화면</button>
         <a class="pill-btn cafe-link" href="../cafe/index.html" title="3D 바리스타 카페실습으로 이동">☕ 3D 카페</a>
         <a class="pill-btn" href="../kiosk_orders.html" title="주문 내역 · 메뉴 관리 페이지 열기">🧾 주문현황</a>
         <a class="pill-btn home-link" href="../index.html" title="학습 게임 모음으로 돌아가기">🏠</a>
       </div>
     </header>
+
+    <!-- 따라하기 코스 코치 바 (한 단계씩 안내) -->
+    <section id="guideCoachBar" class="guide-coach-bar hidden" aria-label="따라하기 코스 안내">
+      <div class="gcb-top">
+        <span class="gcb-badge">🧭 따라하기</span>
+        <div id="guideStepDots" class="gcb-dots" aria-hidden="true"></div>
+        <span id="guideStepLabel" class="gcb-step-label">1/5 · 매장/포장 고르기</span>
+        <div class="gcb-actions">
+          <button type="button" id="guideSpeakBtn" class="gcb-btn" title="지금 할 일 듣기">🔊 듣기</button>
+          <button type="button" id="guideHintBtn" class="gcb-btn" title="다음에 누를 곳 다시 강조">💡 힌트</button>
+          <button type="button" id="guideDoneBtn" class="gcb-btn done-btn hidden" title="영수증과 대기번호를 확인했어요">✅ 확인했어요</button>
+          <button type="button" id="guideExitBtn" class="gcb-btn exit" title="따라하기 코스 그만하기">✕ 그만하기</button>
+        </div>
+      </div>
+      <div class="gcb-guide-row">
+        <span id="guideEmoji" class="gcb-emoji" aria-hidden="true">🍽️</span>
+        <div class="gcb-text-wrap">
+          <strong id="guideTitle" class="gcb-title">어디에서 드실지 골라요</strong>
+          <span id="guideText" class="gcb-text">매장에서 마시면 [🍽️ 매장 식사], 가져가면 [🛍️ 포장 주문]을 눌러요.</span>
+        </div>
+      </div>
+      <div id="guideFirstThen" class="gcb-first-then"></div>
+    </section>
 
     <!-- 화면 1: 게임 타이틀 & 매장/포장 선택 화면 -->
     <section id="welcomeScreen" class="screen welcome-screen active" aria-label="주문 시작 화면">
@@ -151,6 +175,28 @@
             </span>
             <span class="pm-check">✓</span>
           </button>
+          <button type="button" class="play-mode-btn guide" data-playmode="guide">
+            <span class="pm-emoji">🧭</span>
+            <span class="pm-info">
+              <strong>따라하기 코스</strong>
+              <small>한 단계씩 안내를 따라 주문·결제를 처음부터 끝까지 연습해요</small>
+            </span>
+            <span class="pm-check">✓</span>
+          </button>
+        </div>
+
+        <!-- 따라하기 코스 결제 방법 선택 -->
+        <div id="guideCoursePicker" class="guide-course-picker hidden" role="group" aria-label="따라하기 코스 선택">
+          <div class="gcp-head">
+            <strong>🧭 어떤 결제 방법으로 연습할까요?</strong>
+            <span id="guideCourseStats" class="gcp-stats">처음 연습해요</span>
+          </div>
+          <div class="gcp-chips">
+            <button type="button" class="guide-course-chip active" data-guidecourse="card">💳 카드 결제 코스</button>
+            <button type="button" class="guide-course-chip" data-guidecourse="cash">💵 현금 결제 코스</button>
+            <button type="button" class="guide-course-chip" data-guidecourse="qr">📱 간편결제(QR) 코스</button>
+          </div>
+          <p id="guideCourseSteps" class="gcp-steps">🍽️ 매장/포장 고르기 → ☕ 메뉴 담기 → 🛒 장바구니 확인 → 💳 카드 결제 → 🧾 영수증 확인</p>
         </div>
 
         <!-- 매장 / 포장 아케이드 시작 버튼 -->
@@ -260,6 +306,13 @@
                   <small>동전·지폐 · 거스름돈</small>
                 </span>
               </button>
+              <button type="button" id="btnPayQr" class="pay-btn qr-pay" disabled>
+                <span class="pb-icon">📱</span>
+                <span class="pb-text">
+                  <strong>모바일 페이 · QR</strong>
+                  <small>바코드 스캐너로 간편결제</small>
+                </span>
+              </button>
             </div>
           </div>
         </aside>
@@ -307,6 +360,39 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- 모달: 따라하기 코스 완료 -->
+  <div id="guideCompleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideCompleteTitle">
+    <div class="modal-card guide-complete-card">
+      <div class="gcc-emoji" aria-hidden="true">🎉</div>
+      <h3 id="guideCompleteTitle">따라하기 코스 완료!</h3>
+      <div class="gcc-stars" aria-hidden="true">⭐⭐⭐</div>
+      <p id="guideCompleteDesc" class="gcc-desc">주문부터 결제·영수증 확인까지 차분하게 끝까지 해냈어요.</p>
+      <div id="guideCompleteSummary" class="gcc-summary"></div>
+      <div class="gcc-actions">
+        <button type="button" id="guideAgainBtn" class="gcc-btn primary">🔁 한 번 더 연습하기</button>
+        <button type="button" id="guideOtherCourseBtn" class="gcc-btn secondary">💵 현금 결제 코스로 바꾸기</button>
+        <button type="button" id="guideFreeBtn" class="gcc-btn secondary">🛒 자유 주문 해보기</button>
+        <a id="guideCafeBtn" class="gcc-btn secondary" href="../cafe/index.html">☕ 3D 카페 가기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달: 도움 요청 카드 -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card help-card">
+      <button type="button" id="closeHelpModal" class="modal-close-btn" aria-label="닫기">✕</button>
+      <div class="help-head">
+        <span class="help-emoji" aria-hidden="true">🙋</span>
+        <div>
+          <h3 id="helpModalTitle">도움이 필요할 때</h3>
+          <p class="help-sub">혼자서 어려우면 직원에게 아래 말을 그대로 해 보세요.<br>도움을 요청해도 괜찮아요!</p>
+        </div>
+      </div>
+      <div id="helpPhraseList" class="help-phrase-list"></div>
+      <div class="help-tip">💡 천천히 해도 괜찮아요. 잘못 눌러도 다시 하면 됩니다.</div>
+    </div>
   </div>
 
   <!-- 모달 1: 상품 옵션 선택 팝업 -->
@@ -433,6 +519,38 @@
     </div>
   </div>
 
+  <!-- 모달 2-B: 모바일 간편결제 (QR/바코드 스캐너) 팝업 -->
+  <div id="mobilePayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card card-pay-modal qr-pay-modal">
+      <button type="button" id="closeMobilePayModal" class="modal-close-btn" aria-label="닫기">✕</button>
+      <h3 id="qrModalTitle">📱 모바일 간편결제 (QR · 바코드)</h3>
+      <p class="modal-sub">휴대폰의 <strong>결제 바코드(QR)</strong>를 아래 빛나는 스캐너 창에 가까이 대어 보세요!</p>
+      <div class="pay-amount-banner">
+        <span>결제 금액</span>
+        <strong id="qrPayAmount">0원</strong>
+      </div>
+      <div class="qr-stage">
+        <div class="qr-scanner-unit" id="qrScannerUnit">
+          <div class="qr-scanner-window">
+            <div class="qr-laser-line" aria-hidden="true"></div>
+            <span id="qrScannerText">📷 바코드 스캔 대기 중...</span>
+          </div>
+          <button type="button" id="btnScanMobileQr" class="card-ctrl-btn insert">📱 휴대폰 바코드 스캔하기</button>
+        </div>
+        <div class="qr-phone-card" aria-hidden="true">
+          <div class="qr-phone-head">마음페이 · 간편결제</div>
+          <div class="qr-code-box">
+            <div class="qr-bars">|| ||| | |||| || ||| || ||||</div>
+            <small>PAY-2026-8841</small>
+          </div>
+        </div>
+        <button type="button" id="btnConfirmQrPay" class="confirm-card-pay-btn" disabled>
+          📱 먼저 휴대폰 바코드를 스캔해 주세요
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 모달 3: 현금 결제 & 동전·화폐 선택 / 화폐 짝짓기 / 거스름돈 계산 활동 팝업 -->
   <div id="cashPayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cashModalTitle">
     <div class="modal-card cash-pay-modal">
@@ -523,6 +641,12 @@
           </div>
         </div>
 
+        <div class="cash-receipt-bar" id="cashReceiptBarDirect" role="group" aria-label="현금영수증 선택">
+          <span class="crb-label">🧾 현금영수증:</span>
+          <button type="button" class="crb-btn active" data-cr="none">📄 발급 안 함</button>
+          <button type="button" class="crb-btn" data-cr="personal">📱 소득공제 (010-••••-1234)</button>
+        </div>
+
         <div class="cash-action-footer">
           <button type="button" id="btnConfirmDirectCash" class="confirm-cash-btn" disabled>
             💵 금액을 먼저 입력해 주세요
@@ -550,6 +674,12 @@
             <span id="matchProgressBadge" class="progress-badge">0 / 0 상품 완료</span>
           </div>
           <div id="matchWalletTray" class="currency-tray"></div>
+        </div>
+
+        <div class="cash-receipt-bar" id="cashReceiptBarMatch" role="group" aria-label="현금영수증 선택">
+          <span class="crb-label">🧾 현금영수증:</span>
+          <button type="button" class="crb-btn active" data-cr="none">📄 발급 안 함</button>
+          <button type="button" class="crb-btn" data-cr="personal">📱 소득공제 (010-••••-1234)</button>
         </div>
 
         <div class="cash-action-footer">
@@ -647,6 +777,12 @@
                 </label>
               </div>
               <div id="changeRegisterTray" class="currency-tray"></div>
+            </div>
+
+            <div class="cash-receipt-bar" id="cashReceiptBarChange" role="group" aria-label="현금영수증 선택">
+              <span class="crb-label">🧾 현금영수증:</span>
+              <button type="button" class="crb-btn active" data-cr="none">📄 발급 안 함</button>
+              <button type="button" class="crb-btn" data-cr="personal">📱 소득공제 (010-••••-1234)</button>
             </div>
 
             <div class="cash-action-footer">
